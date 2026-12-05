@@ -61,6 +61,7 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          cd ..
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
