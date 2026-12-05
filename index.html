@@ -1115,14 +1115,14 @@
             </button>
           </div>
 
-          <input type="file" id="file-import-input" accept=".html,.htm,.txt,.js,.css,.json,.md" class="hidden" />
+          <input type="file" id="file-import-input" accept=".html,.htm,.txt,.js,.css,.json,.md,.yml,.yaml" class="hidden" />
 
           <div class="flex items-end gap-1.5">
             <button type="button" id="btn-mobile-new" class="sm:hidden p-2.5 rounded-2xl bg-studio-card text-slate-300 active:scale-95 shrink-0" title="Nouveau projet">
               <i data-lucide="plus" class="w-4 h-4"></i>
             </button>
 
-            <button type="button" id="btn-import-file" class="p-2.5 rounded-2xl bg-studio-card hover:bg-slate-700 text-sky-300 border border-studio-border/60 active:scale-95 shrink-0 flex items-center gap-1 text-xs font-semibold" title="Importer un fichier (.html, .txt, .js...)">
+            <button type="button" id="btn-import-file" class="p-2.5 rounded-2xl bg-studio-card hover:bg-slate-700 text-sky-300 border border-studio-border/60 active:scale-95 shrink-0 flex items-center gap-1 text-xs font-semibold" title="Importer un fichier (.html, .txt, .js, .yml...)">
               <i data-lucide="folder-open" class="w-4 h-4"></i>
               <span class="hidden md:inline">Importer</span>
             </button>
@@ -1136,7 +1136,7 @@
               <span class="hidden sm:inline">.html</span>
             </button>
 
-            <button type="button" id="btn-open-gh-apk" class="p-2.5 rounded-2xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/40 active:scale-95 shrink-0 flex items-center gap-1 text-xs font-bold" title="Générer .APK via GitHub Actions">
+            <button type="button" id="btn-open-gh-apk" class="p-2.5 rounded-2xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/40 active:scale-95 shrink-0 flex items-center gap-1 text-xs font-bold" title="Actualiser build-apk.yml &amp; générer .APK via GitHub Actions">
               <i data-lucide="smartphone" class="w-4 h-4"></i>
               <span class="hidden sm:inline">.APK</span>
             </button>
@@ -1147,7 +1147,7 @@
           </div>
 
           <div class="flex items-center justify-between gap-2 px-1 text-[11px] text-slate-400">
-            <span id="import-status-label" class="truncate">Fichier .html / .txt : import &amp; export direct (4 000+ lignes OK)</span>
+            <span id="import-status-label" class="truncate">Fichier .html / .txt / .yml : import &amp; export direct (4 000+ lignes OK)</span>
             <div class="flex items-center gap-1.5 shrink-0">
               <label for="export-filename-input" class="text-slate-400">Nom :</label>
               <input
@@ -1194,13 +1194,13 @@
         <div class="max-w-4xl mx-auto space-y-4">
           <div class="rounded-2xl bg-studio-surface border border-studio-border overflow-hidden shadow-lg">
             <div class="px-3.5 py-2 bg-studio-bg/80 border-b border-studio-border/60 flex items-center justify-between text-[11px]">
-              <span class="font-mono text-emerald-300 font-semibold">Code principal (HTML / Script — 4 000+ lignes)</span>
+              <span class="font-mono text-emerald-300 font-semibold">Code principal (HTML / YAML / Script — 4 000+ lignes)</span>
               <span id="code-line-count" class="font-mono text-slate-400">0 lignes • 0 car.</span>
             </div>
             <textarea
               id="code-editor-area"
               spellcheck="false"
-              placeholder="Le code généré par l'Assembleur apparaîtra ici. Vous pouvez écrire, coller ou modifier librement plus de 4 000 lignes."
+              placeholder="Le code généré ou votre YAML build-apk.yml apparaîtra ici. Vous pouvez écrire, coller ou modifier librement plus de 4 000 lignes."
               class="w-full h-72 sm:h-96 p-3.5 bg-[#0d1117] text-slate-100 font-mono text-xs leading-relaxed focus:outline-none resize-y"
             ></textarea>
           </div>
@@ -1445,13 +1445,13 @@
     </div>
   </div>
 
-  <!-- MODAL GÉNÉRATION .APK VIA GITHUB ACTIONS -->
+  <!-- MODAL GÉNÉRATION .APK & ACTUALISATION WORKFLOW VIA GITHUB ACTIONS -->
   <div id="modal-gh-apk" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-studio-surface border border-studio-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-3 text-xs shadow-2xl">
       <div class="flex items-center justify-between border-b border-studio-border pb-3">
         <h2 class="font-bold text-sm text-white flex items-center gap-2">
           <i data-lucide="smartphone" class="w-4 h-4 text-indigo-400"></i>
-          <span>Générer .APK via GitHub Actions</span>
+          <span>Workflow build-apk.yml &amp; Build .APK</span>
         </h2>
         <button type="button" id="btn-close-gh-apk" class="p-1.5 rounded-xl bg-studio-card text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1471,13 +1471,17 @@
         <label class="block text-slate-300 font-semibold">Nom de l'application</label>
         <input id="gh-app-name" type="text" value="DevStudio App" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white" />
 
-        <label class="block text-slate-300 font-semibold">GitHub Token (permission Actions: Read &amp; Write)</label>
+        <label class="block text-slate-300 font-semibold">GitHub Token (Contents, Workflows &amp; Actions : Read &amp; Write)</label>
         <input id="gh-token" type="password" placeholder="github_pat_... ou ghp_..." class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white font-mono" />
       </div>
 
       <div id="gh-apk-status" class="text-[11px] text-slate-400 min-h-[1.25rem] break-words"></div>
 
-      <div class="flex justify-end gap-2 pt-2">
+      <div class="flex flex-col sm:flex-row justify-end gap-2 pt-2">
+        <button type="button" id="btn-update-gh-workflow" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center gap-2 transition">
+          <i data-lucide="file-cog" class="w-4 h-4"></i>
+          <span>Actualiser build-apk.yml</span>
+        </button>
         <button type="button" id="btn-trigger-gh-apk" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold flex items-center justify-center gap-2 transition">
           <i data-lucide="rocket" class="w-4 h-4"></i>
           <span>Lancer le build .APK</span>
@@ -1500,7 +1504,6 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-300 leading-relaxed">
-        <!-- État PWA & Installation directe -->
         <div class="p-3.5 rounded-2xl bg-studio-bg border border-emerald-500/40 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-bold text-white text-sm">1. Installation PWA directe (Android 17 / Chrome)</h3>
@@ -1515,7 +1518,6 @@
           </button>
         </div>
 
-        <!-- Serveur local & lancement sur Android 17 -->
         <div class="p-3.5 rounded-2xl bg-studio-bg border border-studio-border space-y-2">
           <h3 class="font-bold text-white text-sm">2. Lancer le projet en local &amp; joindre Android 17</h3>
           <p class="text-slate-400">
@@ -1530,7 +1532,6 @@ adb reverse tcp:8080 tcp:8080
 # Puis sur Android 17 : http://127.0.0.1:8080</code></pre>
         </div>
 
-        <!-- Pack de fichiers de production -->
         <div class="p-3.5 rounded-2xl bg-studio-bg border border-studio-border space-y-2">
           <h3 class="font-bold text-white text-sm">3. Générer le pack de production local</h3>
           <p class="text-slate-400">
@@ -1551,13 +1552,14 @@ adb reverse tcp:8080 tcp:8080
     </div>
   </div>
 
-  <!-- DÉCLENCHEUR BUILD .APK VIA GITHUB ACTIONS -->
+  <!-- DÉCLENCHEUR BUILD .APK + ACTUALISATION build-apk.yml VIA GITHUB ACTIONS -->
   <script>
     (function initGitHubApkTrigger() {
       const STORAGE_KEY = 'devstudio_gh_apk_cfg_v1';
       const modal = document.getElementById('modal-gh-apk');
       const statusEl = document.getElementById('gh-apk-status');
       const triggerBtn = document.getElementById('btn-trigger-gh-apk');
+      const updateWorkflowBtn = document.getElementById('btn-update-gh-workflow');
 
       function utf8ToBase64(str) {
         const bytes = new TextEncoder().encode(String(str || ''));
@@ -1566,6 +1568,97 @@ adb reverse tcp:8080 tcp:8080
           bin += String.fromCharCode(bytes[i]);
         }
         return btoa(bin);
+      }
+
+      function normalizeWorkflowPath(workflowInput) {
+        let clean = String(workflowInput || 'build-apk.yml').trim().replace(/^\/+/, '');
+        if (!clean.startsWith('.github/workflows/')) {
+          clean = `.github/workflows/${clean}`;
+        }
+        if (!/\.ya?ml$/i.test(clean)) {
+          clean = `${clean}.yml`;
+        }
+        return clean;
+      }
+
+      function buildDefaultBuildApkYaml(appName = 'DevStudio App') {
+        const safeName = String(appName || 'DevStudio App').replace(/"/g, '').slice(0, 60);
+        return `name: Build Android APK (${safeName})
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: "Nom de l'application"
+        required: false
+        default: "${safeName}"
+      html_base64:
+        description: "Contenu HTML encodé en Base64"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare web source (www/index.html)
+        shell: bash
+        run: |
+          mkdir -p www
+          if [ -n "\${{ inputs.html_base64 }}" ]; then
+            echo "\${{ inputs.html_base64 }}" | base64 -d > www/index.html
+          elif [ -f "index.html" ]; then
+            cp index.html www/index.html
+          else
+            echo "<!DOCTYPE html><html><body><h1>${safeName}</h1></body></html>" > www/index.html
+          fi
+
+      - name: Init & sync Capacitor Android project
+        shell: bash
+        run: |
+          APP_TITLE="\${{ inputs.app_name }}"
+          [ -z "$APP_TITLE" ] && APP_TITLE="${safeName}"
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "$APP_TITLE" "com.devstudio.app" --web-dir=www
+          npx cap add android
+          npx cap sync android
+
+      - name: Build Debug APK
+        shell: bash
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+`;
       }
 
       function loadCfg() {
@@ -1587,6 +1680,75 @@ adb reverse tcp:8080 tcp:8080
         } catch (_) {}
       }
 
+      function getFormValues() {
+        return {
+          owner: (document.getElementById('gh-owner')?.value || '').trim(),
+          repo: (document.getElementById('gh-repo')?.value || '').trim(),
+          workflowRaw: (document.getElementById('gh-workflow')?.value || 'build-apk.yml').trim(),
+          appName: (document.getElementById('gh-app-name')?.value || 'DevStudio App').trim(),
+          token: (document.getElementById('gh-token')?.value || '').trim()
+        };
+      }
+
+      async function getExistingFileSha(owner, repo, filePath, token) {
+        const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
+        const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}?ref=main`;
+        const res = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+
+        if (res.status === 404) {
+          return null;
+        }
+        if (!res.ok) {
+          const errBody = await res.text();
+          throw new Error(`Lecture ${filePath} échouée (HTTP ${res.status}) : ${errBody.slice(0, 160)}`);
+        }
+        const data = await res.json();
+        return data && data.sha ? data.sha : null;
+      }
+
+      async function upsertWorkflowFile({ owner, repo, workflowRaw, appName, token }) {
+        const workflowPath = normalizeWorkflowPath(workflowRaw);
+        const encodedPath = workflowPath.split('/').map(encodeURIComponent).join('/');
+        const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+
+        const editorCode = typeof getCurrentCodeFromAnySource === 'function' ? getCurrentCodeFromAnySource() : '';
+        const looksLikeYaml = /^\s*(name:|on:|jobs:|runs-on:)/m.test(editorCode) && !/<html/i.test(editorCode);
+        const yamlContent = looksLikeYaml ? editorCode : buildDefaultBuildApkYaml(appName);
+
+        const sha = await getExistingFileSha(owner, repo, workflowPath, token);
+        const payload = {
+          message: `chore(ci): actualise ${workflowPath} depuis DevStudio`,
+          content: utf8ToBase64(yamlContent),
+          branch: 'main'
+        };
+        if (sha) {
+          payload.sha = sha;
+        }
+
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errBody = await res.text();
+          throw new Error(`Mise à jour ${workflowPath} échouée (HTTP ${res.status}) : ${errBody.slice(0, 180)}`);
+        }
+
+        return { workflowPath, updated: Boolean(sha) };
+      }
+
       document.getElementById('btn-open-gh-apk')?.addEventListener('click', () => {
         loadCfg();
         if (statusEl) statusEl.textContent = '';
@@ -1598,12 +1760,40 @@ adb reverse tcp:8080 tcp:8080
         modal?.classList.add('hidden');
       });
 
+      updateWorkflowBtn?.addEventListener('click', async () => {
+        const { owner, repo, workflowRaw, appName, token } = getFormValues();
+        if (!owner || !repo || !token) {
+          if (statusEl) statusEl.textContent = "Renseignez Owner, Repo et Token GitHub (Contents & Workflows : Read & Write).";
+          return;
+        }
+
+        saveCfg({ owner, repo, workflow: workflowRaw, appName, token });
+        updateWorkflowBtn.disabled = true;
+        if (triggerBtn) triggerBtn.disabled = true;
+        if (statusEl) statusEl.textContent = "Actualisation du fichier workflow sur GitHub...";
+
+        try {
+          const { workflowPath, updated } = await upsertWorkflowFile({ owner, repo, workflowRaw, appName, token });
+          if (statusEl) {
+            statusEl.innerHTML = `${updated ? 'Fichier mis à jour' : 'Fichier créé'} : <code>${escapeHtml(workflowPath)}</code> sur <code>main</code>.`;
+          }
+          if (typeof showToast === 'function') {
+            showToast(`${workflowPath} ${updated ? 'actualisé' : 'créé'} sur GitHub`, "success");
+          }
+        } catch (err) {
+          if (statusEl) statusEl.textContent = `Échec : ${err.message}`;
+          if (typeof showToast === 'function') {
+            showToast("Erreur mise à jour workflow GitHub", "error");
+          }
+        } finally {
+          updateWorkflowBtn.disabled = false;
+          if (triggerBtn) triggerBtn.disabled = false;
+        }
+      });
+
       triggerBtn?.addEventListener('click', async () => {
-        const owner = (document.getElementById('gh-owner')?.value || '').trim();
-        const repo = (document.getElementById('gh-repo')?.value || '').trim();
-        const workflow = (document.getElementById('gh-workflow')?.value || 'build-apk.yml').trim();
-        const appName = (document.getElementById('gh-app-name')?.value || 'DevStudio App').trim();
-        const token = (document.getElementById('gh-token')?.value || '').trim();
+        const { owner, repo, workflowRaw, appName, token } = getFormValues();
+        const workflowFileName = normalizeWorkflowPath(workflowRaw).replace(/^\.github\/workflows\//, '');
 
         const rawCode = typeof getCurrentCodeFromAnySource === 'function'
           ? getCurrentCodeFromAnySource()
@@ -1630,12 +1820,15 @@ adb reverse tcp:8080 tcp:8080
           return;
         }
 
-        saveCfg({ owner, repo, workflow, appName, token });
+        saveCfg({ owner, repo, workflow: workflowRaw, appName, token });
         triggerBtn.disabled = true;
-        if (statusEl) statusEl.textContent = "Envoi du déclenchement vers GitHub Actions...";
+        if (updateWorkflowBtn) updateWorkflowBtn.disabled = true;
+        if (statusEl) statusEl.textContent = "Actualisation de build-apk.yml puis lancement du build...";
 
         try {
-          const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows/${encodeURIComponent(workflow)}/dispatches`;
+          await upsertWorkflowFile({ owner, repo, workflowRaw, appName, token });
+
+          const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows/${encodeURIComponent(workflowFileName)}/dispatches`;
           const res = await fetch(url, {
             method: 'POST',
             headers: {
@@ -1658,10 +1851,10 @@ adb reverse tcp:8080 tcp:8080
           }
 
           if (statusEl) {
-            statusEl.innerHTML = `Build lancé ! Suivez l'exécution dans <a href="https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions" target="_blank" rel="noopener" class="text-indigo-300 underline">GitHub Actions</a> puis téléchargez l'artifact <code>app-debug.apk</code>.`;
+            statusEl.innerHTML = `<code>.github/workflows/${escapeHtml(workflowFileName)}</code> actualisé et build lancé ! Suivez l'exécution dans <a href="https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions" target="_blank" rel="noopener" class="text-indigo-300 underline">GitHub Actions</a> puis téléchargez l'artifact <code>app-debug-apk</code>.`;
           }
           if (typeof showToast === 'function') {
-            showToast("Build .APK déclenché sur GitHub Actions", "success");
+            showToast("Workflow actualisé & build .APK déclenché", "success");
           }
         } catch (err) {
           if (statusEl) statusEl.textContent = `Échec : ${err.message}`;
@@ -1670,6 +1863,7 @@ adb reverse tcp:8080 tcp:8080
           }
         } finally {
           triggerBtn.disabled = false;
+          if (updateWorkflowBtn) updateWorkflowBtn.disabled = false;
         }
       });
     })();
@@ -2734,7 +2928,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
         reader.onload = (e) => {
           const textContent = e.target && typeof e.target.result === 'string' ? e.target.result : '';
           const baseName = file.name.replace(/\.[^/.]+$/, '') || 'page-mobile';
-          if (exportNameInput) {
+          if (exportNameInput && !/\.ya?ml$/i.test(file.name)) {
             exportNameInput.value = `${baseName}.html`;
           }
 
