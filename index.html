@@ -1447,8 +1447,8 @@
 
   <!-- MODAL GÉNÉRATION .APK & ACTUALISATION WORKFLOW VIA GITHUB ACTIONS -->
   <div id="modal-gh-apk" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-studio-surface border border-studio-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-3 text-xs shadow-2xl">
-      <div class="flex items-center justify-between border-b border-studio-border pb-3">
+    <div class="bg-studio-surface border border-studio-border w-full max-w-2xl rounded-t-3xl sm:rounded-3xl max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-studio-border flex items-center justify-between shrink-0">
         <h2 class="font-bold text-sm text-white flex items-center gap-2">
           <i data-lucide="smartphone" class="w-4 h-4 text-indigo-400"></i>
           <span>Workflow build-apk.yml &amp; Build .APK</span>
@@ -1458,26 +1458,50 @@
         </button>
       </div>
 
-      <div class="space-y-2">
-        <label class="block text-slate-300 font-semibold">Propriétaire (Owner / Org)</label>
-        <input id="gh-owner" type="text" placeholder="ex: mon-pseudo" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white font-mono" />
+      <div class="p-5 overflow-y-auto space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Propriétaire (Owner / Org)</label>
+            <input id="gh-owner" type="text" placeholder="ex: rolland862-cmd" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Dépôt (Repo)</label>
+            <input id="gh-repo" type="text" placeholder="ex: Ia" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Workflow ID / Fichier</label>
+            <input id="gh-workflow" type="text" value="build-apk.yml" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Nom de l'application</label>
+            <input id="gh-app-name" type="text" value="DevStudio App" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white" />
+          </div>
+        </div>
 
-        <label class="block text-slate-300 font-semibold">Dépôt (Repo)</label>
-        <input id="gh-repo" type="text" placeholder="ex: devstudio-apk-builder" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white font-mono" />
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">GitHub Token (Contents, Workflows &amp; Actions : Read &amp; Write)</label>
+          <input id="gh-token" type="password" placeholder="github_pat_... ou ghp_..." class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white font-mono" />
+        </div>
 
-        <label class="block text-slate-300 font-semibold">Workflow ID / Fichier</label>
-        <input id="gh-workflow" type="text" value="build-apk.yml" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white font-mono" />
+        <div class="space-y-1.5 pt-1">
+          <div class="flex items-center justify-between gap-2">
+            <label for="gh-workflow-yaml" class="block text-emerald-300 font-semibold">Contenu direct de build-apk.yml (sans tools)</label>
+            <button type="button" id="btn-reset-gh-yaml" class="px-2.5 py-1 rounded-lg bg-studio-card hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition">
+              Réinitialiser YAML propre
+            </button>
+          </div>
+          <textarea
+            id="gh-workflow-yaml"
+            spellcheck="false"
+            rows="10"
+            class="w-full p-3 rounded-xl bg-[#0d1117] border border-studio-border text-slate-100 font-mono text-[11px] leading-relaxed focus:outline-none focus:border-emerald-400 resize-y"
+          ></textarea>
+        </div>
 
-        <label class="block text-slate-300 font-semibold">Nom de l'application</label>
-        <input id="gh-app-name" type="text" value="DevStudio App" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white" />
-
-        <label class="block text-slate-300 font-semibold">GitHub Token (Contents, Workflows &amp; Actions : Read &amp; Write)</label>
-        <input id="gh-token" type="password" placeholder="github_pat_... ou ghp_..." class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white font-mono" />
+        <div id="gh-apk-status" class="text-[11px] text-slate-400 min-h-[1.25rem] break-words"></div>
       </div>
 
-      <div id="gh-apk-status" class="text-[11px] text-slate-400 min-h-[1.25rem] break-words"></div>
-
-      <div class="flex flex-col sm:flex-row justify-end gap-2 pt-2">
+      <div class="p-4 border-t border-studio-border bg-studio-bg/60 flex flex-col sm:flex-row justify-end gap-2 shrink-0 text-xs">
         <button type="button" id="btn-update-gh-workflow" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center gap-2 transition">
           <i data-lucide="file-cog" class="w-4 h-4"></i>
           <span>Actualiser build-apk.yml</span>
@@ -1552,14 +1576,17 @@ adb reverse tcp:8080 tcp:8080
     </div>
   </div>
 
-  <!-- DÉCLENCHEUR BUILD .APK + ACTUALISATION build-apk.yml VIA GITHUB ACTIONS -->
+  <!-- DÉCLENCHEUR BUILD .APK + ÉDITION & ACTUALISATION build-apk.yml VIA GITHUB ACTIONS -->
   <script>
     (function initGitHubApkTrigger() {
       const STORAGE_KEY = 'devstudio_gh_apk_cfg_v1';
+      const YAML_STORAGE_KEY = 'devstudio_gh_apk_yaml_v1';
       const modal = document.getElementById('modal-gh-apk');
       const statusEl = document.getElementById('gh-apk-status');
       const triggerBtn = document.getElementById('btn-trigger-gh-apk');
       const updateWorkflowBtn = document.getElementById('btn-update-gh-workflow');
+      const resetYamlBtn = document.getElementById('btn-reset-gh-yaml');
+      const yamlTextarea = document.getElementById('gh-workflow-yaml');
 
       function utf8ToBase64(str) {
         const bytes = new TextEncoder().encode(String(str || ''));
@@ -1621,6 +1648,9 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          api-level: 35
+          packages: platform-tools
 
       - name: Prepare web source (www/index.html)
         shell: bash
@@ -1661,17 +1691,40 @@ jobs:
 `;
       }
 
+      function saveCustomYaml(yamlStr) {
+        try {
+          localStorage.setItem(YAML_STORAGE_KEY, String(yamlStr || ''));
+        } catch (_) {}
+      }
+
+      function loadCustomYaml(appName = 'DevStudio App') {
+        try {
+          const saved = localStorage.getItem(YAML_STORAGE_KEY);
+          if (saved && saved.trim()) return saved;
+        } catch (_) {}
+        return buildDefaultBuildApkYaml(appName);
+      }
+
       function loadCfg() {
+        let appName = 'DevStudio App';
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          const cfg = JSON.parse(raw);
-          if (cfg.owner) document.getElementById('gh-owner').value = cfg.owner;
-          if (cfg.repo) document.getElementById('gh-repo').value = cfg.repo;
-          if (cfg.workflow) document.getElementById('gh-workflow').value = cfg.workflow;
-          if (cfg.appName) document.getElementById('gh-app-name').value = cfg.appName;
-          if (cfg.token) document.getElementById('gh-token').value = cfg.token;
+          if (raw) {
+            const cfg = JSON.parse(raw);
+            if (cfg.owner) document.getElementById('gh-owner').value = cfg.owner;
+            if (cfg.repo) document.getElementById('gh-repo').value = cfg.repo;
+            if (cfg.workflow) document.getElementById('gh-workflow').value = cfg.workflow;
+            if (cfg.appName) {
+              appName = cfg.appName;
+              document.getElementById('gh-app-name').value = cfg.appName;
+            }
+            if (cfg.token) document.getElementById('gh-token').value = cfg.token;
+          }
         } catch (_) {}
+
+        if (yamlTextarea) {
+          yamlTextarea.value = loadCustomYaml(appName);
+        }
       }
 
       function saveCfg(cfg) {
@@ -1681,12 +1734,15 @@ jobs:
       }
 
       function getFormValues() {
+        const appName = (document.getElementById('gh-app-name')?.value || 'DevStudio App').trim();
+        const customYaml = (yamlTextarea?.value || '').trim();
         return {
           owner: (document.getElementById('gh-owner')?.value || '').trim(),
           repo: (document.getElementById('gh-repo')?.value || '').trim(),
           workflowRaw: (document.getElementById('gh-workflow')?.value || 'build-apk.yml').trim(),
-          appName: (document.getElementById('gh-app-name')?.value || 'DevStudio App').trim(),
-          token: (document.getElementById('gh-token')?.value || '').trim()
+          appName,
+          token: (document.getElementById('gh-token')?.value || '').trim(),
+          customYaml
         };
       }
 
@@ -1712,14 +1768,23 @@ jobs:
         return data && data.sha ? data.sha : null;
       }
 
-      async function upsertWorkflowFile({ owner, repo, workflowRaw, appName, token }) {
+      function resolveYamlPayload({ appName, customYaml }) {
+        if (customYaml && customYaml.trim()) {
+          return customYaml.trim();
+        }
+        const editorCode = typeof getCurrentCodeFromAnySource === 'function' ? getCurrentCodeFromAnySource() : '';
+        const looksLikeYaml = /^\s*(name:|on:|jobs:|runs-on:)/m.test(editorCode) && !/<html/i.test(editorCode);
+        if (looksLikeYaml) return editorCode.trim();
+        return buildDefaultBuildApkYaml(appName);
+      }
+
+      async function upsertWorkflowFile({ owner, repo, workflowRaw, appName, token, customYaml }) {
         const workflowPath = normalizeWorkflowPath(workflowRaw);
         const encodedPath = workflowPath.split('/').map(encodeURIComponent).join('/');
         const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
 
-        const editorCode = typeof getCurrentCodeFromAnySource === 'function' ? getCurrentCodeFromAnySource() : '';
-        const looksLikeYaml = /^\s*(name:|on:|jobs:|runs-on:)/m.test(editorCode) && !/<html/i.test(editorCode);
-        const yamlContent = looksLikeYaml ? editorCode : buildDefaultBuildApkYaml(appName);
+        const yamlContent = resolveYamlPayload({ appName, customYaml });
+        saveCustomYaml(yamlContent);
 
         const sha = await getExistingFileSha(owner, repo, workflowPath, token);
         const payload = {
@@ -1749,6 +1814,20 @@ jobs:
         return { workflowPath, updated: Boolean(sha) };
       }
 
+      yamlTextarea?.addEventListener('input', () => {
+        saveCustomYaml(yamlTextarea.value);
+      });
+
+      resetYamlBtn?.addEventListener('click', () => {
+        const appName = (document.getElementById('gh-app-name')?.value || 'DevStudio App').trim();
+        const fresh = buildDefaultBuildApkYaml(appName);
+        if (yamlTextarea) yamlTextarea.value = fresh;
+        saveCustomYaml(fresh);
+        if (typeof showToast === 'function') {
+          showToast("YAML réinitialisé avec platform-tools (sans tools)", "info");
+        }
+      });
+
       document.getElementById('btn-open-gh-apk')?.addEventListener('click', () => {
         loadCfg();
         if (statusEl) statusEl.textContent = '';
@@ -1761,7 +1840,7 @@ jobs:
       });
 
       updateWorkflowBtn?.addEventListener('click', async () => {
-        const { owner, repo, workflowRaw, appName, token } = getFormValues();
+        const { owner, repo, workflowRaw, appName, token, customYaml } = getFormValues();
         if (!owner || !repo || !token) {
           if (statusEl) statusEl.textContent = "Renseignez Owner, Repo et Token GitHub (Contents & Workflows : Read & Write).";
           return;
@@ -1773,7 +1852,7 @@ jobs:
         if (statusEl) statusEl.textContent = "Actualisation du fichier workflow sur GitHub...";
 
         try {
-          const { workflowPath, updated } = await upsertWorkflowFile({ owner, repo, workflowRaw, appName, token });
+          const { workflowPath, updated } = await upsertWorkflowFile({ owner, repo, workflowRaw, appName, token, customYaml });
           if (statusEl) {
             statusEl.innerHTML = `${updated ? 'Fichier mis à jour' : 'Fichier créé'} : <code>${escapeHtml(workflowPath)}</code> sur <code>main</code>.`;
           }
@@ -1792,7 +1871,7 @@ jobs:
       });
 
       triggerBtn?.addEventListener('click', async () => {
-        const { owner, repo, workflowRaw, appName, token } = getFormValues();
+        const { owner, repo, workflowRaw, appName, token, customYaml } = getFormValues();
         const workflowFileName = normalizeWorkflowPath(workflowRaw).replace(/^\.github\/workflows\//, '');
 
         const rawCode = typeof getCurrentCodeFromAnySource === 'function'
@@ -1826,7 +1905,7 @@ jobs:
         if (statusEl) statusEl.textContent = "Actualisation de build-apk.yml puis lancement du build...";
 
         try {
-          await upsertWorkflowFile({ owner, repo, workflowRaw, appName, token });
+          await upsertWorkflowFile({ owner, repo, workflowRaw, appName, token, customYaml });
 
           const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows/${encodeURIComponent(workflowFileName)}/dispatches`;
           const res = await fetch(url, {
@@ -2930,6 +3009,12 @@ python3 -m http.server 8080 --bind 0.0.0.0
           const baseName = file.name.replace(/\.[^/.]+$/, '') || 'page-mobile';
           if (exportNameInput && !/\.ya?ml$/i.test(file.name)) {
             exportNameInput.value = `${baseName}.html`;
+          }
+
+          if (/\.ya?ml$/i.test(file.name)) {
+            try { localStorage.setItem('devstudio_gh_apk_yaml_v1', textContent); } catch (_) {}
+            const ghYamlEl = document.getElementById('gh-workflow-yaml');
+            if (ghYamlEl) ghYamlEl.value = textContent;
           }
 
           setActiveCodeWorkspace(textContent, /<!doctype\s+html|<html[\s>]/i.test(textContent));
