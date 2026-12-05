@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#080b12" />
   <meta name="color-scheme" content="dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>DevStudio Multi-IA — Village, Discussion & Code Studio</title>
 
-  <link rel="manifest" href="/Ia/manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/Ia/icon-192.png" />
-  <link rel="apple-touch-icon" href="/Ia/icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23080b12'/%3E%3Ccircle cx='96' cy='96' r='54' fill='%23ef4444' fill-opacity='0.22' stroke='%23ef4444' stroke-width='8'/%3E%3Cpath d='M72 114V78l24-14 24 14v36l-24 14-24-14z' fill='%23ef4444'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23080b12'/%3E%3Cpath d='M72 114V78l24-14 24 14v36l-24 14-24-14z' fill='%23ef4444'/%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -832,7 +833,7 @@
         <span id="mode-label">Débat IA (4)</span>
       </button>
 
-      <button id="btn-deploy-guide" class="p-2 rounded-xl bg-studio-card/80 hover:bg-studio-card text-slate-300 active:scale-95 transition" title="Déployer sur GitHub & APK">
+      <button id="btn-deploy-guide" class="p-2 rounded-xl bg-studio-card/80 hover:bg-studio-card text-slate-300 active:scale-95 transition" title="Mise en production Locale & Android 17">
         <i data-lucide="smartphone" class="w-4 h-4 sm:w-5 sm:h-5"></i>
       </button>
 
@@ -1282,7 +1283,7 @@
 
       <div class="p-5 overflow-y-auto space-y-4 text-xs">
         <div class="p-3 rounded-xl bg-studio-bg/80 border border-studio-border/60 text-[11px] text-slate-300">
-          <strong class="text-emerald-400">Connexion directe + Retry auto :</strong> Réessaie automatiquement en cas d'erreur transitoire (503 / 429 / réseau) et bascule vers les autres fournisseurs configurés[span_2](start_span)[span_2](end_span).
+          <strong class="text-emerald-400">Connexion directe + Retry auto :</strong> Réessaie automatiquement en cas d'erreur transitoire (503 / 429 / réseau) et bascule vers les autres fournisseurs configurés.
         </div>
 
         <div>
@@ -1439,34 +1440,215 @@
     </div>
   </div>
 
-  <!-- MODAL DÉPLOIEMENT -->
+  <!-- MODAL MISE EN PRODUCTION LOCALE & ANDROID 17 -->
   <div id="modal-deploy" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-studio-surface border border-studio-border w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-studio-surface border border-studio-border w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-studio-border flex items-center justify-between">
         <h2 class="font-bold text-base text-white flex items-center gap-2">
           <i data-lucide="smartphone" class="w-5 h-5 text-emerald-400"></i>
-          <span>GitHub Pages &amp; APK</span>
+          <span>Mise en production Locale &amp; Android 17</span>
         </h2>
         <button onclick="closeModal('modal-deploy')" class="p-1.5 rounded-xl bg-studio-card text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
+
       <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-300 leading-relaxed">
-        <div class="p-3.5 rounded-2xl bg-studio-bg border border-studio-border space-y-2">
-          <h3 class="font-bold text-white text-sm">1. GitHub Pages</h3>
-          <p class="text-slate-400">Déposez <code>index.html</code> dans votre dépôt <code>Ia</code> (<code>https://rolland862-cmd.github.io/Ia/</code>)[span_3](start_span)[span_3](end_span).</p>
+        <!-- État PWA & Installation directe -->
+        <div class="p-3.5 rounded-2xl bg-studio-bg border border-emerald-500/40 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-white text-sm">1. Installation PWA directe (Android 17 / Chrome)</h3>
+            <span id="pwa-install-status" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/20 text-amber-200">Vérification...</span>
+          </div>
+          <p class="text-slate-400">
+            Sur Android 17 (Chrome / Edge / Samsung Internet), ouvrez l'URL locale (<code id="local-origin-code">localhost</code>) ou HTTPS, puis installez l'application sur l'écran d'accueil. Si le navigateur ne déclenche pas la bannière automatique en local, utilisez le menu du navigateur → <strong>Installer l'application</strong> / <strong>Ajouter à l'écran d'accueil</strong>.
+          </p>
+          <button type="button" id="btn-trigger-pwa-install" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center gap-2 transition">
+            <i data-lucide="download-cloud" class="w-4 h-4"></i>
+            <span>Installer DevStudio sur cet appareil</span>
+          </button>
         </div>
+
+        <!-- Serveur local & lancement sur Android 17 -->
         <div class="p-3.5 rounded-2xl bg-studio-bg border border-studio-border space-y-2">
-          <h3 class="font-bold text-white text-sm">2. Export APK</h3>
-          <p class="text-slate-400">Générez votre package Android via PWABuilder à partir de l'URL GitHub Pages[span_4](start_span)[span_4](end_span).</p>
+          <h3 class="font-bold text-white text-sm">2. Lancer le projet en local &amp; joindre Android 17</h3>
+          <p class="text-slate-400">
+            Pour que Service Worker, <code>localStorage</code> et <code>IndexedDB</code> fonctionnent sans restriction, servez le dossier via un serveur HTTP local (et non en double-cliquant en <code>file://</code>) :
+          </p>
+          <pre class="p-2.5 rounded-xl bg-[#0d1117] border border-white/10 font-mono text-[11px] text-emerald-300 overflow-x-auto"><code># Option A — Serveur local (PC ou Termux Android 17)
+python3 -m http.server 8080 --bind 0.0.0.0
+# Puis ouvrez : http://127.0.0.1:8080 (ou http://&lt;IP_PC&gt;:8080 sur Android 17)
+
+# Option B — Tunnel USB ADB vers Android 17 (débogage USB activé)
+adb reverse tcp:8080 tcp:8080
+# Puis sur Android 17 : http://127.0.0.1:8080</code></pre>
         </div>
-        <button id="btn-download-self" class="w-full py-3 rounded-xl bg-studio-accent hover:bg-studio-accentHover text-white font-bold flex items-center justify-center gap-2 shadow-lg transition">
-          <i data-lucide="download" class="w-4 h-4"></i>
-          <span>Télécharger index.html</span>
-        </button>
+
+        <!-- Pack de fichiers de production -->
+        <div class="p-3.5 rounded-2xl bg-studio-bg border border-studio-border space-y-2">
+          <h3 class="font-bold text-white text-sm">3. Générer le pack de production local</h3>
+          <p class="text-slate-400">
+            Téléchargez les fichiers prêts à placer dans votre dossier local (<code>index.html</code>, <code>manifest.json</code>, <code>sw.js</code> et script de démarrage). Pour un vrai <strong>.apk Android 17</strong> encapsulé, enveloppez ce dossier avec <strong>Capacitor</strong> (<code>npx cap init</code> &rarr; <code>npx cap add android</code> &rarr; <code>npx cap run android</code>).
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button type="button" id="btn-download-prod-pack" class="py-2.5 px-3 rounded-xl bg-studio-accent hover:bg-studio-accentHover text-white font-bold flex items-center justify-center gap-1.5 shadow transition">
+              <i data-lucide="package-check" class="w-4 h-4"></i>
+              <span>Télécharger Pack (HTML + Manifest + SW)</span>
+            </button>
+            <button type="button" id="btn-download-self" class="py-2.5 px-3 rounded-xl bg-studio-card hover:bg-slate-700 text-slate-200 font-semibold flex items-center justify-center gap-1.5 border border-studio-border transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Télécharger index.html seul</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
+
+  <!-- MODULE MISE EN PRODUCTION : SERVICE WORKER LOCAL + INSTALL PWA + EXPORT PACK -->
+  <script>
+    (function initProductionAndroidModule() {
+      let deferredInstallPrompt = null;
+
+      function getCurrentHtmlSource() {
+        return "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      }
+
+      function buildManifestJson() {
+        return JSON.stringify({
+          name: "DevStudio Multi-IA",
+          short_name: "DevStudio IA",
+          description: "Village 3D, pipeline multi-agents, atelier code 4 000+ lignes et preview sandbox.",
+          start_url: "./",
+          scope: "./",
+          display: "standalone",
+          orientation: "portrait-primary",
+          background_color: "#080b12",
+          theme_color: "#080b12",
+          icons: [
+            {
+              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23080b12'/%3E%3Ccircle cx='96' cy='96' r='54' fill='%23ef4444' fill-opacity='0.22' stroke='%23ef4444' stroke-width='8'/%3E%3Cpath d='M72 114V78l24-14 24 14v36l-24 14-24-14z' fill='%23ef4444'/%3E%3C/svg%3E",
+              sizes: "192x192",
+              type: "image/svg+xml",
+              purpose: "any maskable"
+            }
+          ]
+        }, null, 2);
+      }
+
+      function buildServiceWorkerJs() {
+        return `const CACHE_NAME = 'devstudio-prod-v1';
+const SHELL_ASSETS = ['./', './index.html', './manifest.json'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS).catch(() => {}))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    fetch(event.request)
+      .then((res) => {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(event.request, clone)).catch(() => {});
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+  );
+});
+`;
+      }
+
+      function buildLocalStartScript() {
+        return `# Lancement local DevStudio (Linux / macOS / Termux Android 17)
+# Placez index.html, manifest.json et sw.js dans ce même dossier.
+python3 -m http.server 8080 --bind 0.0.0.0
+`;
+      }
+
+      function refreshPwaUi() {
+        const statusEl = document.getElementById('pwa-install-status');
+        const originEl = document.getElementById('local-origin-code');
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+        if (originEl) {
+          originEl.textContent = window.location.origin || 'http://localhost:8080';
+        }
+        if (!statusEl) return;
+
+        if (isStandalone) {
+          statusEl.textContent = 'Installée (Standalone)';
+          statusEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300';
+        } else if (deferredInstallPrompt) {
+          statusEl.textContent = 'Prête à installer';
+          statusEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono bg-sky-500/20 text-sky-300';
+        } else {
+          statusEl.textContent = 'Menu navigateur requis';
+          statusEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/20 text-amber-200';
+        }
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        refreshPwaUi();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        refreshPwaUi();
+        if (typeof showToast === 'function') {
+          showToast("DevStudio installée sur l'appareil", "success");
+        }
+      });
+
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      document.getElementById('btn-trigger-pwa-install')?.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice.catch(() => {});
+          deferredInstallPrompt = null;
+          refreshPwaUi();
+        } else if (typeof showToast === 'function') {
+          showToast("Ouvrez le menu du navigateur (⋮) puis « Installer l'application »", "info");
+        }
+      });
+
+      document.getElementById('btn-download-prod-pack')?.addEventListener('click', () => {
+        if (typeof downloadFile !== 'function') return;
+        downloadFile('index.html', getCurrentHtmlSource(), 'text/html;charset=utf-8');
+        setTimeout(() => downloadFile('manifest.json', buildManifestJson(), 'application/manifest+json;charset=utf-8'), 250);
+        setTimeout(() => downloadFile('sw.js', buildServiceWorkerJs(), 'application/javascript;charset=utf-8'), 500);
+        setTimeout(() => downloadFile('start-local.sh', buildLocalStartScript(), 'text/x-sh;charset=utf-8'), 750);
+        if (typeof showToast === 'function') {
+          showToast("Pack de production téléchargé (index.html, manifest.json, sw.js, start-local.sh)", "success");
+        }
+      });
+
+      document.getElementById('btn-deploy-guide')?.addEventListener('click', refreshPwaUi);
+      window.addEventListener('DOMContentLoaded', refreshPwaUi);
+    })();
+  </script>
 
   <!-- MOTEUR UNIFIÉ : MATRIX ROUGE + VILLAGE 3D ESPACÉ + RÉSULTAT DIRECT & EXPORT PDF -->
   <script>
@@ -1519,7 +1701,7 @@
       const ROLE_PROFILES = {
         architect: {
           name: 'Chef Gemini',
-          desc: 'Donne un ordre court, valide le résultat et retente/bascule automatiquement en cas de 503/quota[span_5](start_span)[span_5](end_span).',
+          desc: 'Donne un ordre court, valide le résultat et retente/bascule automatiquement en cas de 503/quota.',
           actionLabel: 'Ordre Chef',
           lines: ['Ordre court prêt !', 'Retry auto actif', 'Cap validé']
         },
