@@ -1260,7 +1260,7 @@
       </div>
 
       <div class="flex-1 min-h-0 relative bg-white">
-        <iframe id="preview-iframe" sandbox="allow-scripts allow-forms allow-modals allow-popups" class="w-full h-full border-0"></iframe>
+        <iframe id="preview-iframe" sandbox="allow-scripts allow-forms allow-modals" class="w-full h-full border-0"></iframe>
         <div id="preview-empty-state" class="absolute inset-0 bg-studio-bg flex flex-col items-center justify-center p-6 text-center">
           <div class="w-14 h-14 rounded-2xl bg-studio-card flex items-center justify-center text-slate-400 mb-3">
             <i data-lucide="code-2" class="w-7 h-7"></i>
@@ -1498,7 +1498,7 @@
           ></textarea>
         </div>
 
-        <div id="gh-apk-status" class="text-[11px] text-slate-400 min-h-[1.25rem] break-words"></div>
+        <div id="gh-apk-status" class="text-[11px] text-slate-300 min-h-[1.25rem] break-words space-y-1.5"></div>
       </div>
 
       <div class="p-4 border-t border-studio-border bg-studio-bg/60 flex flex-col sm:flex-row justify-end gap-2 shrink-0 text-xs">
@@ -1576,7 +1576,7 @@ adb reverse tcp:8080 tcp:8080
     </div>
   </div>
 
-  <!-- DÉCLENCHEUR BUILD .APK + ÉDITION & ACTUALISATION build-apk.yml VIA GITHUB ACTIONS -->
+  <!-- DÉCLENCHEUR BUILD .APK + SUIVI AUTO + TÉLÉCHARGEMENT ARTIFACT VIA GITHUB ACTIONS -->
   <script>
     (function initGitHubApkTrigger() {
       const STORAGE_KEY = 'devstudio_gh_apk_cfg_v1';
@@ -1587,6 +1587,14 @@ adb reverse tcp:8080 tcp:8080
       const updateWorkflowBtn = document.getElementById('btn-update-gh-workflow');
       const resetYamlBtn = document.getElementById('btn-reset-gh-yaml');
       const yamlTextarea = document.getElementById('gh-workflow-yaml');
+      let pollTimer = null;
+
+      function clearPollTimer() {
+        if (pollTimer) {
+          clearTimeout(pollTimer);
+          pollTimer = null;
+        }
+      }
 
       function utf8ToBase64(str) {
         const bytes = new TextEncoder().encode(String(str || ''));
@@ -1610,38 +1618,37 @@ adb reverse tcp:8080 tcp:8080
 
       function buildDefaultBuildApkYaml(appName = 'DevStudio App') {
         const safeName = String(appName || 'DevStudio App').replace(/"/g, '').slice(0, 60);
-        return `name: Build Android APK (${safeName})
+        return `name: Build DevStudio APK
 
 on:
   workflow_dispatch:
     inputs:
       app_name:
         description: "Nom de l'application"
-        required: false
+        required: true
         default: "${safeName}"
       html_base64:
-        description: "Contenu HTML encodé en Base64"
-        required: false
-        default: ""
+        description: "Code HTML encodé en Base64"
+        required: true
 
 permissions:
   contents: write
   actions: write
 
 jobs:
-  build-apk:
+  build-android-apk:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout repo
         uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: "temurin"
           java-version: "17"
@@ -1649,43 +1656,76 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          api-level: 35
-          packages: platform-tools
+          accept-android-sdk-licenses: true
 
-      - name: Prepare web source (www/index.html)
+      - name: Install Android Platform & Build-Tools 35
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Write generated HTML to www/index.html
         shell: bash
         run: |
           mkdir -p www
-          if [ -n "\${{ inputs.html_base64 }}" ]; then
-            echo "\${{ inputs.html_base64 }}" | base64 -d > www/index.html
+          CLEAN_B64=$(printf '%s' "\${{ inputs.html_base64 }}" | tr -d '\\r\\n[:space:]')
+          if [ -n "$CLEAN_B64" ]; then
+            printf '%s' "$CLEAN_B64" | base64 -d > www/index.html
           elif [ -f "index.html" ]; then
             cp index.html www/index.html
           else
-            echo "<!DOCTYPE html><html><body><h1>${safeName}</h1></body></html>" > www/index.html
+            printf '<!DOCTYPE html><html><body><h1>%s</h1></body></html>' "\${{ inputs.app_name }}" > www/index.html
           fi
+          if [ ! -s www/index.html ]; then
+            echo "ERROR: www/index.html is empty."
+            exit 1
+          fi
+          ls -lh www/index.html
 
-      - name: Init & sync Capacitor Android project
+      - name: Install Capacitor & build Android project
         shell: bash
         run: |
-          APP_TITLE="\${{ inputs.app_name }}"
-          [ -z "$APP_TITLE" ] && APP_TITLE="${safeName}"
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "$APP_TITLE" "com.devstudio.app" --web-dir=www
-          npx cap add android
-          npx cap sync android
+          if [ ! -f package.json ]; then
+            npm init -y
+          fi
+          npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
 
-      - name: Build Debug APK
+          SAFE_PKG=$(printf '%s' "\${{ inputs.app_name }}" | iconv -f utf-8 -t ascii//TRANSLIT 2>/dev/null | tr -cd '[:alnum:]' | tr '[:upper:]' '[:lower:]')
+          [ -z "$SAFE_PKG" ] && SAFE_PKG="devstudioapp"
+          APP_ID="com.devstudio.\${SAFE_PKG}"
+
+          rm -f capacitor.config.json capacitor.config.ts
+          npx cap init "\${{ inputs.app_name }}" "$APP_ID" --web-dir www
+
+          if [ ! -d android ]; then
+            npx cap add android
+          else
+            npx cap sync android
+          fi
+
+          if [ -f android/app/src/main/res/values/strings.xml ]; then
+            ESCAPED_NAME=$(printf '%s' "\${{ inputs.app_name }}" | sed 's/[&/\\]/\\\\&/g; s/"/\\&quot;/g; s/'\\''/\\&apos;/g')
+            sed -i -E "s|<string name=\\"app_name\\">.*</string>|<string name=\\"app_name\\">\${ESCAPED_NAME}</string>|g" android/app/src/main/res/values/strings.xml
+          fi
+
+          if [ -f android/variables.gradle ]; then
+            sed -i -E 's/(compileSdkVersion\\s*=\\s*)[0-9]+/\\135/g; s/(targetSdkVersion\\s*=\\s*)[0-9]+/\\135/g' android/variables.gradle
+          fi
+          if [ -f android/app/build.gradle ]; then
+            sed -i -E 's/(compileSdk\\s+)[0-9]+/\\135/g; s/(targetSdk\\s+)[0-9]+/\\135/g' android/app/build.gradle
+          fi
+
+      - name: Assemble Debug APK
         shell: bash
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
-      - name: Upload APK artifact
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug-apk
+          name: devstudio-apk-\${{ github.run_number }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 `;
@@ -1814,6 +1854,122 @@ jobs:
         return { workflowPath, updated: Boolean(sha) };
       }
 
+      async function triggerArtifactDownload(downloadUrl, artifactName, token) {
+        const res = await fetch(downloadUrl, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        if (!res.ok) {
+          throw new Error(`Téléchargement artifact HTTP ${res.status}`);
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${artifactName || 'devstudio-apk'}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+
+      async function pollBuildAndFetchApk({ owner, repo, workflowFileName, token, startedAtMs, attempt = 1 }) {
+        clearPollTimer();
+        if (attempt > 60) {
+          if (statusEl) {
+            statusEl.innerHTML = `Build toujours en cours après 5 min. Consultez <a href="https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions" target="_blank" rel="noopener" class="text-indigo-300 underline">GitHub Actions</a>.`;
+          }
+          return;
+        }
+
+        try {
+          const runsUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows/${encodeURIComponent(workflowFileName)}/runs?per_page=5`;
+          const runsRes = await fetch(runsUrl, {
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Accept': 'application/vnd.github+json'
+            }
+          });
+
+          if (!runsRes.ok) {
+            throw new Error(`Suivi run HTTP ${runsRes.status}`);
+          }
+
+          const runsData = await runsRes.json();
+          const runs = Array.isArray(runsData.workflow_runs) ? runsData.workflow_runs : [];
+          const latestRun = runs.find(r => new Date(r.created_at).getTime() >= startedAtMs - 15000) || runs[0];
+
+          if (!latestRun) {
+            if (statusEl) statusEl.textContent = `En attente du démarrage du job GitHub Actions... (essai ${attempt})`;
+            pollTimer = setTimeout(() => pollBuildAndFetchApk({ owner, repo, workflowFileName, token, startedAtMs, attempt: attempt + 1 }), 5000);
+            return;
+          }
+
+          if (latestRun.status !== 'completed') {
+            if (statusEl) {
+              statusEl.innerHTML = `Compilation Android en cours (Run #${latestRun.run_number}, statut : <code>${escapeHtml(latestRun.status)}</code>)... <a href="${escapeHtml(latestRun.html_url)}" target="_blank" rel="noopener" class="text-indigo-300 underline">Voir logs</a>`;
+            }
+            pollTimer = setTimeout(() => pollBuildAndFetchApk({ owner, repo, workflowFileName, token, startedAtMs, attempt: attempt + 1 }), 6000);
+            return;
+          }
+
+          if (latestRun.conclusion !== 'success') {
+            if (statusEl) {
+              statusEl.innerHTML = `<span class="text-rose-300 font-semibold">Build échoué (${escapeHtml(latestRun.conclusion || 'erreur')})</span> sur Run #${latestRun.run_number}. <a href="${escapeHtml(latestRun.html_url)}" target="_blank" rel="noopener" class="text-rose-200 underline">Ouvrir les logs GitHub Actions</a>.`;
+            }
+            return;
+          }
+
+          const artRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/runs/${latestRun.id}/artifacts`, {
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Accept': 'application/vnd.github+json'
+            }
+          });
+
+          if (!artRes.ok) {
+            throw new Error(`Lecture artifacts HTTP ${artRes.status}`);
+          }
+
+          const artData = await artRes.json();
+          const apkArtifact = (artData.artifacts || []).find(a => !a.expired) || (artData.artifacts || [])[0];
+
+          if (!apkArtifact) {
+            if (statusEl) {
+              statusEl.innerHTML = `Build réussi (Run #${latestRun.run_number}), artifact en cours de publication... <a href="${escapeHtml(latestRun.html_url)}" target="_blank" rel="noopener" class="text-indigo-300 underline">Voir le run</a>`;
+            }
+            pollTimer = setTimeout(() => pollBuildAndFetchApk({ owner, repo, workflowFileName, token, startedAtMs, attempt: attempt + 1 }), 4000);
+            return;
+          }
+
+          let autoDownloaded = false;
+          try {
+            await triggerArtifactDownload(apkArtifact.archive_download_url, apkArtifact.name, token);
+            autoDownloaded = true;
+          } catch (_) {}
+
+          if (statusEl) {
+            statusEl.innerHTML = `
+              <div class="p-2.5 rounded-xl bg-emerald-950/70 border border-emerald-500/40 text-emerald-100 space-y-1">
+                <div class="font-bold">APK prêt — Artifact : <code>${escapeHtml(apkArtifact.name)}</code></div>
+                <div>${autoDownloaded ? "Téléchargement de l'archive (.zip contenant app-debug.apk) lancé." : "Téléchargement direct bloqué par le navigateur : ouvrez le run ci-dessous pour télécharger l'artifact."}</div>
+                <div><a href="${escapeHtml(latestRun.html_url)}" target="_blank" rel="noopener" class="text-emerald-300 underline font-semibold">Ouvrir le run sur GitHub Actions</a></div>
+              </div>
+            `;
+          }
+          if (typeof showToast === 'function') {
+            showToast(`APK prêt : ${apkArtifact.name}`, 'success');
+          }
+        } catch (err) {
+          if (statusEl) {
+            statusEl.innerHTML = `Suivi interrompu : ${escapeHtml(err.message)}. <a href="https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions" target="_blank" rel="noopener" class="text-indigo-300 underline">Ouvrir GitHub Actions</a>`;
+          }
+        }
+      }
+
       yamlTextarea?.addEventListener('input', () => {
         saveCustomYaml(yamlTextarea.value);
       });
@@ -1829,13 +1985,15 @@ jobs:
       });
 
       document.getElementById('btn-open-gh-apk')?.addEventListener('click', () => {
+        clearPollTimer();
         loadCfg();
-        if (statusEl) statusEl.textContent = '';
+        if (statusEl) statusEl.innerHTML = '';
         modal?.classList.remove('hidden');
         if (window.lucide) lucide.createIcons();
       });
 
       document.getElementById('btn-close-gh-apk')?.addEventListener('click', () => {
+        clearPollTimer();
         modal?.classList.add('hidden');
       });
 
@@ -1871,6 +2029,7 @@ jobs:
       });
 
       triggerBtn?.addEventListener('click', async () => {
+        clearPollTimer();
         const { owner, repo, workflowRaw, appName, token, customYaml } = getFormValues();
         const workflowFileName = normalizeWorkflowPath(workflowRaw).replace(/^\.github\/workflows\//, '');
 
@@ -1907,6 +2066,7 @@ jobs:
         try {
           await upsertWorkflowFile({ owner, repo, workflowRaw, appName, token, customYaml });
 
+          const startedAtMs = Date.now();
           const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows/${encodeURIComponent(workflowFileName)}/dispatches`;
           const res = await fetch(url, {
             method: 'POST',
@@ -1930,11 +2090,15 @@ jobs:
           }
 
           if (statusEl) {
-            statusEl.innerHTML = `<code>.github/workflows/${escapeHtml(workflowFileName)}</code> actualisé et build lancé ! Suivez l'exécution dans <a href="https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions" target="_blank" rel="noopener" class="text-indigo-300 underline">GitHub Actions</a> puis téléchargez l'artifact <code>app-debug-apk</code>.`;
+            statusEl.innerHTML = `Build lancé pour <strong>${escapeHtml(appName)}</strong>. Suivi automatique de la compilation en cours...`;
           }
           if (typeof showToast === 'function') {
-            showToast("Workflow actualisé & build .APK déclenché", "success");
+            showToast("Build .APK déclenché — suivi en cours", "success");
           }
+
+          pollTimer = setTimeout(() => {
+            pollBuildAndFetchApk({ owner, repo, workflowFileName, token, startedAtMs, attempt: 1 });
+          }, 4500);
         } catch (err) {
           if (statusEl) statusEl.textContent = `Échec : ${err.message}`;
           if (typeof showToast === 'function') {
