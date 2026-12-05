@@ -32,9 +32,13 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          api-level: 35
-          target-api: 35
-          build-tools-version: "35.0.0"
+          accept-android-sdk-licenses: true
+
+      - name: Install Android Platform & Build-Tools 35
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Write generated HTML to www/index.html
         shell: bash
