@@ -44,7 +44,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p www
-          echo "${{ inputs.html_base64 }}" | base64 -d > www/index.html
+          printf '%s' "${{ inputs.html_base64 }}" | tr -d '\r\n ' | base64 -d > www/index.html
           ls -lh www/index.html
 
       - name: Install Capacitor & build Android project
@@ -65,7 +65,7 @@ jobs:
           if [ ! -d android ]; then
             npx cap add android
           else
-            npx cap copy android
+            npx cap sync android
           fi
 
           if [ -f android/variables.gradle ]; then
