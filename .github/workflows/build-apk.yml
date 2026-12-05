@@ -31,6 +31,10 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          api-level: 35
+          target-api: 35
+          build-tools-version: "35.0.0"
 
       - name: Write generated HTML to www/index.html
         shell: bash
@@ -46,13 +50,25 @@ jobs:
             npm init -y
           fi
           npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
+
+          SAFE_PKG=$(echo "${{ inputs.app_name }}" | iconv -f utf-8 -t ascii//TRANSLIT 2>/dev/null | tr -cd '[:alnum:]' | tr '[:upper:]' '[:lower:]')
+          [ -z "$SAFE_PKG" ] && SAFE_PKG="devstudioapp"
+
           if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ]; then
-            npx cap init "${{ inputs.app_name }}" "com.devstudio.generated" --web-dir www
+            npx cap init "${{ inputs.app_name }}" "com.devstudio.${SAFE_PKG}" --web-dir www
           fi
+
           if [ ! -d android ]; then
             npx cap add android
           else
             npx cap copy android
+          fi
+
+          if [ -f android/variables.gradle ]; then
+            sed -i -E 's/(compileSdkVersion\s*=\s*)[0-9]+/\135/g; s/(targetSdkVersion\s*=\s*)[0-9]+/\135/g' android/variables.gradle
+          fi
+          if [ -f android/app/build.gradle ]; then
+            sed -i -E 's/(compileSdk\s+)[0-9]+/\135/g; s/(targetSdk\s+)[0-9]+/\135/g' android/app/build.gradle
           fi
 
       - name: Assemble Debug APK
