@@ -1053,7 +1053,7 @@
             </div>
             <div>
               <h2 class="font-bold text-base text-white">Village &amp; Discussion IA</h2>
-              <p class="text-xs text-slate-400">Génération longue (4 000+ lignes), export .html &amp; déclenchement .APK GitHub Actions.</p>
+              <p class="text-xs text-slate-400">Génération complète d'un seul tenant, export .html &amp; déclenchement .APK GitHub Actions.</p>
             </div>
           </div>
 
@@ -1074,7 +1074,7 @@
               <div class="font-semibold text-emerald-400 flex items-center gap-1 mb-1">
                 <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> 3. Assembleur
               </div>
-              <p class="text-slate-400 text-[11px]">Forge longue avec suite auto.</p>
+              <p class="text-slate-400 text-[11px]">Code complet sans raccourci + suite auto.</p>
             </div>
             <div class="p-2.5 rounded-xl bg-studio-bg/90 border border-studio-border/60">
               <div class="font-semibold text-sky-400 flex items-center gap-1 mb-1">
@@ -1128,7 +1128,7 @@
             </button>
 
             <div class="flex-1 min-w-0 bg-studio-bg border border-studio-border focus-within:border-studio-accent rounded-2xl px-3 py-2 flex items-end transition">
-              <textarea id="user-input" rows="1" placeholder="Décrivez votre besoin (ex: application complète 4 200+ lignes)..." class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none resize-none max-h-28 leading-snug"></textarea>
+              <textarea id="user-input" rows="1" placeholder="Décrivez votre application complète en un seul jet..." class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none resize-none max-h-28 leading-snug"></textarea>
             </div>
 
             <button type="button" id="btn-quick-export-html" class="p-2.5 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 active:scale-95 shrink-0 flex items-center gap-1 text-xs font-bold" title="Télécharger en fichier .html">
@@ -1147,7 +1147,7 @@
           </div>
 
           <div class="flex items-center justify-between gap-2 px-1 text-[11px] text-slate-400">
-            <span id="import-status-label" class="truncate">Fichier .html / .txt / .yml : import &amp; export direct (4 000+ lignes OK)</span>
+            <span id="import-status-label" class="truncate">Fichier .html / .txt / .yml : import &amp; export direct</span>
             <div class="flex items-center gap-1.5 shrink-0">
               <label for="export-filename-input" class="text-slate-400">Nom :</label>
               <input
@@ -1194,13 +1194,13 @@
         <div class="max-w-4xl mx-auto space-y-4">
           <div class="rounded-2xl bg-studio-surface border border-studio-border overflow-hidden shadow-lg">
             <div class="px-3.5 py-2 bg-studio-bg/80 border-b border-studio-border/60 flex items-center justify-between text-[11px]">
-              <span class="font-mono text-emerald-300 font-semibold">Code principal (HTML / YAML / Script — 4 000+ lignes)</span>
+              <span class="font-mono text-emerald-300 font-semibold">Code principal (HTML / YAML / Script)</span>
               <span id="code-line-count" class="font-mono text-slate-400">0 lignes • 0 car.</span>
             </div>
             <textarea
               id="code-editor-area"
               spellcheck="false"
-              placeholder="Le code généré ou votre YAML build-apk.yml apparaîtra ici. Vous pouvez écrire, coller ou modifier librement plus de 4 000 lignes."
+              placeholder="Le code généré ou votre YAML build-apk.yml apparaîtra ici."
               class="w-full h-72 sm:h-96 p-3.5 bg-[#0d1117] text-slate-100 font-mono text-xs leading-relaxed focus:outline-none resize-y"
             ></textarea>
           </div>
@@ -1406,7 +1406,7 @@
 
           <div class="space-y-1">
             <div class="flex items-center justify-between text-[11px]">
-              <label for="model-agent3" class="text-emerald-300 font-semibold">3. Assembleur (Réponse à l'audit &amp; Code 4 000+ lignes)</label>
+              <label for="model-agent3" class="text-emerald-300 font-semibold">3. Assembleur (Réponse à l'audit &amp; Code complet)</label>
               <span id="label-model-agent3" class="font-mono text-[10px] text-slate-400">Mistral — Codestral</span>
             </div>
             <select id="model-agent3" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white">
@@ -1485,7 +1485,7 @@
 
         <div class="space-y-1.5 pt-1">
           <div class="flex items-center justify-between gap-2">
-            <label for="gh-workflow-yaml" class="block text-emerald-300 font-semibold">Contenu direct de build-apk.yml (sans tools)</label>
+            <label for="gh-workflow-yaml" class="block text-emerald-300 font-semibold">Contenu direct de build-apk.yml</label>
             <button type="button" id="btn-reset-gh-yaml" class="px-2.5 py-1 rounded-lg bg-studio-card hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition">
               Réinitialiser YAML propre
             </button>
@@ -1545,22 +1545,14 @@
         <div class="p-3.5 rounded-2xl bg-studio-bg border border-studio-border space-y-2">
           <h3 class="font-bold text-white text-sm">2. Lancer le projet en local &amp; joindre Android 17</h3>
           <p class="text-slate-400">
-            Pour que Service Worker, <code>localStorage</code> et <code>IndexedDB</code> fonctionnent sans restriction, servez le dossier via un serveur HTTP local (et non en double-cliquant en <code>file://</code>) :
+            Pour que Service Worker, <code>localStorage</code> et <code>IndexedDB</code> fonctionnent sans restriction, servez le dossier via un serveur HTTP local :
           </p>
-          <pre class="p-2.5 rounded-xl bg-[#0d1117] border border-white/10 font-mono text-[11px] text-emerald-300 overflow-x-auto"><code># Option A — Serveur local (PC ou Termux Android 17)
-python3 -m http.server 8080 --bind 0.0.0.0
-# Puis ouvrez : http://127.0.0.1:8080 (ou http://&lt;IP_PC&gt;:8080 sur Android 17)
-
-# Option B — Tunnel USB ADB vers Android 17 (débogage USB activé)
-adb reverse tcp:8080 tcp:8080
-# Puis sur Android 17 : http://127.0.0.1:8080</code></pre>
+          <pre class="p-2.5 rounded-xl bg-[#0d1117] border border-white/10 font-mono text-[11px] text-emerald-300 overflow-x-auto"><code>python3 -m http.server 8080 --bind 0.0.0.0
+adb reverse tcp:8080 tcp:8080</code></pre>
         </div>
 
         <div class="p-3.5 rounded-2xl bg-studio-bg border border-studio-border space-y-2">
           <h3 class="font-bold text-white text-sm">3. Générer le pack de production local</h3>
-          <p class="text-slate-400">
-            Téléchargez les fichiers prêts à placer dans votre dossier local (<code>index.html</code>, <code>manifest.json</code>, <code>sw.js</code> et script de démarrage). Pour un vrai <strong>.apk Android 17</strong> encapsulé, enveloppez ce dossier avec <strong>Capacitor</strong> (<code>npx cap init</code> &rarr; <code>npx cap add android</code> &rarr; <code>npx cap run android</code>).
-          </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
             <button type="button" id="btn-download-prod-pack" class="py-2.5 px-3 rounded-xl bg-studio-accent hover:bg-studio-accentHover text-white font-bold flex items-center justify-center gap-1.5 shadow transition">
               <i data-lucide="package-check" class="w-4 h-4"></i>
@@ -1656,6 +1648,9 @@ permissions:
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -1665,23 +1660,36 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Setup Java 17
+      - name: Setup Java 21
         uses: actions/setup-java@v5
         with:
           distribution: "temurin"
-          java-version: "17"
+          java-version: "21"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
-
-      - name: Install Android Platform & Build-Tools 35
+      - name: Install Android Command-Line Tools & SDK 36
         shell: bash
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          SDK_ROOT="\${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+
+          if [ ! -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            TMP_ZIP="/tmp/commandlinetools-linux.zip"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o "$TMP_ZIP"
+            rm -rf "$SDK_ROOT/cmdline-tools/tmp_extract" "$SDK_ROOT/cmdline-tools/latest"
+            mkdir -p "$SDK_ROOT/cmdline-tools/tmp_extract"
+            unzip -q "$TMP_ZIP" -d "$SDK_ROOT/cmdline-tools/tmp_extract"
+            if [ -d "$SDK_ROOT/cmdline-tools/tmp_extract/cmdline-tools" ]; then
+              mv "$SDK_ROOT/cmdline-tools/tmp_extract/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+            else
+              mv "$SDK_ROOT/cmdline-tools/tmp_extract" "$SDK_ROOT/cmdline-tools/latest"
+            fi
+            rm -rf "$SDK_ROOT/cmdline-tools/tmp_extract" "$TMP_ZIP"
+          fi
+
+          export PATH="$SDK_ROOT/cmdline-tools/latest/bin:$SDK_ROOT/platform-tools:$PATH"
+          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+          sdkmanager --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Write generated HTML to www/index.html
         shell: bash
@@ -1706,6 +1714,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export ANDROID_HOME="\${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+
           if [ ! -f package.json ]; then
             npm init -y >/dev/null
           fi
@@ -1730,16 +1742,20 @@ jobs:
           fi
 
           if [ -f android/variables.gradle ]; then
-            sed -i -E 's/(compileSdkVersion\\s*=\\s*)[0-9]+/\\135/g; s/(targetSdkVersion\\s*=\\s*)[0-9]+/\\135/g' android/variables.gradle
+            sed -i -E 's/(compileSdkVersion\\s*=\\s*)[0-9]+/\\136/g; s/(targetSdkVersion\\s*=\\s*)[0-9]+/\\136/g' android/variables.gradle
           fi
           if [ -f android/app/build.gradle ]; then
-            sed -i -E 's/(compileSdk\\s+)[0-9]+/\\135/g; s/(targetSdk\\s+)[0-9]+/\\135/g' android/app/build.gradle
+            sed -i -E 's/(compileSdk\\s+)[0-9]+/\\136/g; s/(targetSdk\\s+)[0-9]+/\\136/g' android/app/build.gradle
           fi
 
       - name: Assemble Debug APK
         shell: bash
         run: |
           set -euo pipefail
+          export ANDROID_HOME="\${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
@@ -2028,7 +2044,7 @@ jobs:
         if (yamlTextarea) yamlTextarea.value = fresh;
         saveCustomYaml(fresh);
         if (typeof showToast === 'function') {
-          showToast("YAML réinitialisé avec platform-tools (sans tools)", "info");
+          showToast("YAML réinitialisé (Java 21 + SDK 36)", "info");
         }
       });
 
@@ -2141,7 +2157,7 @@ jobs:
           }
 
           if (statusEl) {
-            statusEl.innerHTML = `Build lancé sur <code>${escapeHtml(branch)}</code> pour <strong>${escapeHtml(appName)}</strong> (workflow inchangé). Suivi automatique de la compilation en cours...`;
+            statusEl.innerHTML = `Build lancé sur <code>${escapeHtml(branch)}</code> pour <strong>${escapeHtml(appName)}</strong>. Suivi automatique de la compilation en cours...`;
           }
           if (typeof showToast === 'function') {
             showToast("Build .APK déclenché — suivi en cours", "success");
@@ -2176,7 +2192,7 @@ jobs:
         return JSON.stringify({
           name: "DevStudio Multi-IA",
           short_name: "DevStudio IA",
-          description: "Village 3D, pipeline multi-agents, atelier code 4 000+ lignes et preview sandbox.",
+          description: "Village 3D, pipeline multi-agents, atelier code et preview sandbox.",
           start_url: "./",
           scope: "./",
           display: "standalone",
@@ -2374,9 +2390,9 @@ python3 -m http.server 8080 --bind 0.0.0.0
         },
         assembler: {
           name: 'Assembleur',
-          desc: 'Répond à l’audit et forge jusqu’à 4 000+ lignes avec poursuite automatique.',
+          desc: 'Répond à l’audit et forge un code complet d’un seul tenant avec suite auto si besoin.',
           actionLabel: 'Ouvrir Code',
-          lines: ['Forge 4K+ prête !', 'Suite auto active', 'Réponse à l’audit']
+          lines: ['Forge complète prête !', 'Suite auto active', 'Réponse à l’audit']
         },
         tester: {
           name: 'Testeur QA',
@@ -2394,11 +2410,11 @@ python3 -m http.server 8080 --bind 0.0.0.0
 
       const modeConfig = {
         code: {
-          placeholder: "Décrivez votre besoin (ex: application complète 4 200+ lignes)...",
+          placeholder: "Décrivez votre application complète en un seul jet...",
           idle: {
             architect: ['Chef Flash-Lite', 'Ordre court', 'Cap projet'],
             auditor: ['Débat audit', 'Vérif ordre', 'Points clés'],
-            assembler: ['Forge 4 000+', 'Suite auto', 'Prêt'],
+            assembler: ['Forge complète', 'Suite auto', 'Prêt'],
             tester: ['Labo QA prêt', 'Check sandbox', 'Auto-fix OK']
           }
         },
@@ -2614,8 +2630,8 @@ python3 -m http.server 8080 --bind 0.0.0.0
               : "Audite mon projet et liste les bugs ou cas limites à corriger en priorité.";
           } else {
             inputEl.value = inputEl.value.trim()
-              ? `Donne un ordre de build compact et exécute : ${inputEl.value.trim()}`
-              : "Donne un ordre de build compact et génère une page HTML complète d'au moins 4 200 lignes.";
+              ? `Donne un ordre de build compact et génère en un seul jet complet : ${inputEl.value.trim()}`
+              : "Donne un ordre de build compact et génère une page HTML complète d'un seul tenant sans raccourci.";
           }
           inputEl.style.height = 'auto';
           inputEl.style.height = Math.min(inputEl.scrollHeight, 112) + 'px';
@@ -2734,7 +2750,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
     })();
   </script>
 
-  <!-- ORCHESTRATEUR DIRECT + RETRY AUTO + GÉNÉRATION LONGUE (4 000+ LIGNES) + INDEXEDDB + TESTEUR QA -->
+  <!-- ORCHESTRATEUR DIRECT + RETRY AUTO + GÉNÉRATION COMPLÈTE + INDEXEDDB + TESTEUR QA -->
   <script>
     const STATE = {
       settings: {
@@ -3339,7 +3355,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
           </div>
           <div>
             <h2 class="font-bold text-sm text-white">Nouveau Projet</h2>
-            <p class="text-xs text-slate-400">Village 3D interactif &amp; discussion ici ; code 4 000+ lignes centralisé dans l'onglet Code.</p>
+            <p class="text-xs text-slate-400">Village 3D interactif &amp; discussion ici ; code complet centralisé dans l'onglet Code.</p>
           </div>
         </div>
       `;
@@ -3394,16 +3410,16 @@ python3 -m http.server 8080 --bind 0.0.0.0
       return /\b(503|429|500|502|504)\b|quota|rate limit|resource_exhausted|too many requests|exceeded|unavailable|overloaded|high demand|failed to fetch|networkerror/i.test(String(msg));
     }
 
-    function getSafeMaxTokens(providerModelString, requestedTokens = 8192) {
-      const req = Number(requestedTokens) || 8192;
+    function getSafeMaxTokens(providerModelString, requestedTokens = 16384) {
+      const req = Number(requestedTokens) || 16384;
       const [prov] = String(providerModelString || '').split(':');
       if (prov === 'cerebras') {
-        return Math.min(Math.max(req, 2048), 8192);
+        return Math.min(Math.max(req, 4096), 16384);
       }
-      return Math.min(Math.max(req, 2048), 16384);
+      return Math.min(Math.max(req, 4096), 32768);
     }
 
-    async function runGeminiAutoChain(apiKey, preferredModel, systemPrompt, userPrompt, signal, maxTokens = 8192) {
+    async function runGeminiAutoChain(apiKey, preferredModel, systemPrompt, userPrompt, signal, maxTokens = 16384) {
       const orderedModels = [];
       if (preferredModel && preferredModel !== 'auto') {
         orderedModels.push(preferredModel);
@@ -3453,7 +3469,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
       throw combinedError;
     }
 
-    async function fetchOpenAICompatibleWithRetry(endpoint, apiKey, model, systemPrompt, userPrompt, signal, maxTokens = 8192) {
+    async function fetchOpenAICompatibleWithRetry(endpoint, apiKey, model, systemPrompt, userPrompt, signal, maxTokens = 16384) {
       let attempt = 0;
       const maxAttempts = 2;
       while (attempt < maxAttempts) {
@@ -3473,7 +3489,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
       }
     }
 
-    async function callDirectAPI(providerModelString, systemPrompt, userPrompt, signal, maxTokens = 8192) {
+    async function callDirectAPI(providerModelString, systemPrompt, userPrompt, signal, maxTokens = 16384) {
       const [preferredProvider, preferredModel] = String(providerModelString || '').split(':');
       const cleanProvider = (preferredProvider || '').trim();
       const cleanModel = (preferredModel || '').trim();
@@ -3548,7 +3564,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
       throw new Error(finalErrMsg);
     }
 
-    async function fetchGemini(apiKey, model, systemPrompt, userPrompt, signal, maxTokens = 8192) {
+    async function fetchGemini(apiKey, model, systemPrompt, userPrompt, signal, maxTokens = 16384) {
       const trimmedKey = String(apiKey || '').trim();
       const isClassicKey = trimmedKey.startsWith('AIza');
       const url = isClassicKey
@@ -3592,7 +3608,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
       return { text, usedModel: `Gemini (${model})`, hitLengthLimit };
     }
 
-    async function fetchOpenAICompatible(endpoint, apiKey, model, systemPrompt, userPrompt, signal, maxTokens = 8192) {
+    async function fetchOpenAICompatible(endpoint, apiKey, model, systemPrompt, userPrompt, signal, maxTokens = 16384) {
       const safeTokens = getSafeMaxTokens(`openai:${model}`, maxTokens);
       const res = await fetch(endpoint, {
         method: 'POST',
@@ -3668,7 +3684,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
       return false;
     }
 
-    async function generateLongCodeWithAutoContinue(agentCfg, sysPrompt, initialUserPrompt, signal, onProgress, maxTokensPerPass = 12288) {
+    async function generateLongCodeWithAutoContinue(agentCfg, sysPrompt, initialUserPrompt, signal, onProgress, maxTokensPerPass = 16384) {
       let firstRes = await callDirectAPI(agentCfg, sysPrompt, initialUserPrompt, signal, maxTokensPerPass);
       let combinedText = firstRes.text;
       let codeBody = extractHtmlBlock(combinedText);
@@ -3691,13 +3707,13 @@ python3 -m http.server 8080 --bind 0.0.0.0
         const contPrompt = [
           `Continue exactement là où le code s'est arrêté (déjà ${currentLineCount} lignes écrites).`,
           `Demande initiale : ${initialUserPrompt}`,
-          `Ne répète pas le début déjà écrit ; poursuis directement la suite du code complet et cohérent jusqu'à achèvement (vise une structure riche, détaillée et complète).`,
+          `Ne répète pas le début déjà écrit ; poursuis directement la suite du code complet et cohérent jusqu'à achèvement sans aucun raccourci ni placeholder.`,
           `Voici les 120 dernières lignes actuelles pour raccorder proprement :\n${codeBody.split('\n').slice(-120).join('\n')}`
         ].join('\n\n');
 
         lastRes = await callDirectAPI(
           agentCfg,
-          "Tu es un développeur senior. Poursuis le code exactement à la suite, sans répéter ce qui précède, de façon complète et structurée.",
+          "Tu es un développeur senior. Poursuis le code exactement à la suite, sans répéter ce qui précède, de façon complète, détaillée et sans raccourci.",
           contPrompt,
           signal,
           maxTokensPerPass
@@ -3744,33 +3760,33 @@ python3 -m http.server 8080 --bind 0.0.0.0
     function getPromptsForMode(mode) {
       if (mode === 'architect') {
         return {
-          chefOrderSys: "Tu es le Chef de Projet (modèle léger/rapide). Rédige un ORDRE COMPACT en 4 lignes max : objectif, composants clés, et directive d'exécution pour l'équipe. Pas de bavardage.",
-          auditorSys: "Tu es l'Auditeur. Adresse-toi directement au Chef en 2-3 puces courtes : points forts, risques/oublis et choix à trancher avant exécution.",
-          assemblerSys: "Tu es l'Assembleur. Réponds brièvement aux remarques de l'Auditeur (1-2 lignes) puis livre une proposition structurée (**Vision**, **Architecture**, **Plan d'action**).",
-          chefReviewSys: "Tu es le Chef de Projet. Valide ou ajuste brièvement (2-3 lignes max) la proposition après le débat, puis indique la **Marche à suivre**."
+          chefOrderSys: "Tu es le Chef de Projet. Donne un ordre technique précis (4-5 lignes max) imposant une solution complète, modulaire et sans raccourcis.",
+          auditorSys: "Tu es l'Auditeur. Liste en 3 puces courtes les pièges techniques, cas limites et exigences d'architecture à couvrir.",
+          assemblerSys: "Tu es l'Assembleur. Réponds en 2 lignes à l'Auditeur puis livre une spécification/architecture complète, détaillée et exécutable d'un seul bloc.",
+          chefReviewSys: "Tu es le Chef de Projet. Valide en 2 lignes et indique la **Marche à suivre**."
         };
       }
       if (mode === 'qa') {
         return {
-          chefOrderSys: "Tu es le Chef de Projet. Donne l'angle de réponse direct et les points essentiels en 3 lignes max, sans code sauf demande explicite.",
-          auditorSys: "Tu es l'Auditeur. Réponds au Chef en 2 puces courtes : nuance utile, piège éventuel ou précision à ajouter.",
-          assemblerSys: "Tu es l'Assembleur. Réponds à l'Auditeur en 1 ligne puis rédige la réponse claire, directe et structurée en français.",
-          chefReviewSys: "Tu es le Chef de Projet. Confirme brièvement la qualité de la réponse (1-2 lignes) et propose la **Marche à suivre**."
+          chefOrderSys: "Tu es le Chef de Projet. Cadrage clair et direct en 3 lignes max.",
+          auditorSys: "Tu es l'Auditeur. Précise en 2 puces courtes les nuances ou points de vigilance.",
+          assemblerSys: "Tu es l'Assembleur. Réponds en 1 ligne puis donne une réponse complète, structurée et détaillée en français.",
+          chefReviewSys: "Tu es le Chef de Projet. Confirme en 1-2 lignes et indique la **Marche à suivre**."
         };
       }
       if (mode === 'image') {
         return {
-          chefOrderSys: "Tu es le Chef créatif. Donne un ordre visuel compact (sujet, style, lumière, cadrage) en 3 lignes max.",
-          auditorSys: "Tu es l'Auditeur visuel. Réponds au Chef en 2 puces courtes pour renforcer le contraste, les détails ou la composition.",
-          assemblerSys: "Tu es l'Assembleur. Intègre les retours de l'Auditeur et livre le prompt visuel final + un court résumé prêt pour PDF.",
+          chefOrderSys: "Tu es le Chef créatif. Donne un cadre visuel précis (sujet, style, lumière, composition) en 3 lignes max.",
+          auditorSys: "Tu es l'Auditeur visuel. Ajoute 2 puces courtes sur la profondeur, les textures et la cohérence.",
+          assemblerSys: "Tu es l'Assembleur. Livre le brief visuel complet et un résumé prêt pour export PDF.",
           chefReviewSys: "Tu es le Chef créatif. Valide en 1-2 lignes et indique la **Marche à suivre**."
         };
       }
       return {
-        chefOrderSys: "Tu es le Chef de Projet (modèle léger). Donne un ORDRE DE CODE COMPACT en 4-5 puces max : fonctionnalités attendues, UI/UX, règles JS (pas de alert/confirm, HTML autonome complet). Évite les longs textes pour économiser les quotas.",
-        auditorSys: "Tu es l'Auditeur code. Dialogue directement avec le Chef et l'Assembleur en 3 puces courtes max : bugs potentiels, cas limites et corrections à appliquer pendant le build.",
-        assemblerSys: "Tu es l'Assembleur code. Réponds en 1-2 puces à l'Auditeur (ce que tu corriges/appliques), puis livre le code HTML autonome complet dans ```html.",
-        chefReviewSys: "Tu es le Chef de Projet. Relis la synthèse du build et réponds à l'équipe en 2-3 puces courtes : validation finale, remarque éventuelle, résumé bref et **Marche à suivre**."
+        chefOrderSys: "Tu es le Chef de Projet. Donne un ordre de build concis (4 puces max) exigeant un fichier HTML autonome complet, avec CSS détaillé et JS modulaire fonctionnel, sans `alert()`/`confirm()` natifs et sans code placeholder.",
+        auditorSys: "Tu es l'Auditeur code. Donne en 3 puces courtes les exigences critiques : persistance `localStorage`, gestion d'erreurs `try/catch`, responsive mobile et complétude de toutes les fonctions.",
+        assemblerSys: "Tu es l'Assembleur code. Tu dois produire l'intégralité du code en un seul jet continu et détaillé dans un unique bloc ```html ... ```. Règles strictes : ne fais jamais de version simplifiée ou de démo courte, n'écris jamais `// TODO` ou `... à compléter`, implémente chaque écran, module et fonction entièrement avant de fermer `</html>`.",
+        chefReviewSys: "Tu es le Chef de Projet. Valide le livrable en 2-3 puces courtes et indique la **Marche à suivre**."
       };
     }
 
@@ -3839,19 +3855,19 @@ python3 -m http.server 8080 --bind 0.0.0.0
           let roundsUsed = 1;
 
           if (currentMode === 'code') {
-            if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter('assembler', 'Forge longue');
+            if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter('assembler', 'Forge complète');
             const longGen = await generateLongCodeWithAutoContinue(
               cfg1,
-              `${modePrompts.chefOrderSys}\nLivre le code complet demandé dans un bloc \`\`\`html ... \`\`\`.`,
+              `${modePrompts.chefOrderSys}\nÉcris le code complet et détaillé en un seul jet dans un bloc \`\`\`html ... \`\`\`, sans raccourci ni placeholder.`,
               `Demande: ${prompt}\nDirective:\n${res1.text}`,
               signal,
               (roundIdx, lineCnt) => {
-                pipelineText.textContent = `Chef : poursuite #${roundIdx} (${lineCnt.toLocaleString('fr-FR')} lignes)...`;
+                pipelineText.textContent = `Chef : suite automatique #${roundIdx} (${lineCnt.toLocaleString('fr-FR')} lignes)...`;
                 if (typeof window.setActiveAiCharacter === 'function') {
                   window.setActiveAiCharacter('assembler', `Suite #${roundIdx} (${lineCnt}L)`);
                 }
               },
-              12288
+              16384
             );
             roundsUsed = longGen.rounds;
             if (longGen.code) {
@@ -3871,7 +3887,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
                 modePrompts.chefOrderSys,
                 `Corrige cette erreur JS (${runtimeErr}) dans ce HTML et renvoie le bloc \`\`\`html complet:\n${extracted.slice(-3000)}`,
                 signal,
-                12288
+                16384
               );
               const fixedHtml = extractHtmlBlock(fix.text);
               if (fixedHtml && !isLikelyTruncatedHtml(fixedHtml)) {
@@ -3920,7 +3936,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
           updateStepUI(collabCard.step2, 'done', res2.usedModel, buildStepBodyMarkdown(res2.text, fb2), Boolean(fb2));
 
           const cfg3 = STATE.settings.agents.agent3;
-          pipelineText.textContent = `3/4 : Assembleur (réponse audit & build long)...`;
+          pipelineText.textContent = `3/4 : Assembleur (réponse audit & génération complète)...`;
           if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter('assembler', 'Build & réponse');
           updateStepUI(collabCard.step3, 'running', 'Direct');
 
@@ -3939,12 +3955,12 @@ python3 -m http.server 8080 --bind 0.0.0.0
               assembleUserPrompt,
               signal,
               (roundIdx, lineCnt) => {
-                pipelineText.textContent = `3/4 : Assembleur — suite #${roundIdx} (${lineCnt.toLocaleString('fr-FR')} lignes)...`;
+                pipelineText.textContent = `3/4 : Assembleur — suite automatique #${roundIdx} (${lineCnt.toLocaleString('fr-FR')} lignes)...`;
                 if (typeof window.setActiveAiCharacter === 'function') {
                   window.setActiveAiCharacter('assembler', `Suite #${roundIdx} (${lineCnt}L)`);
                 }
               },
-              12288
+              16384
             );
             assemblerText = longRes.text;
             usedModel3 = longRes.usedModel;
@@ -3965,7 +3981,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
                   modePrompts.assemblerSys,
                   `Corrige cette erreur JS (${runtimeErr}) dans ce HTML et renvoie le bloc \`\`\`html complet:\n${candidateHtml.slice(-3000)}`,
                   signal,
-                  12288
+                  16384
                 );
                 const fixedHtml = extractHtmlBlock(fix.text);
                 if (fixedHtml && !isLikelyTruncatedHtml(fixedHtml)) {
@@ -3981,7 +3997,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
               setActiveCodeWorkspace(candidateHtml, true);
             }
           } else {
-            const res3 = await callDirectAPI(cfg3, modePrompts.assemblerSys, assembleUserPrompt, signal, 4096);
+            const res3 = await callDirectAPI(cfg3, modePrompts.assemblerSys, assembleUserPrompt, signal, 8192);
             assemblerText = res3.text;
             usedModel3 = res3.usedModel;
             fallbackErrors3 = res3.fallbackErrors || [];
