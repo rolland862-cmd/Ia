@@ -1136,7 +1136,7 @@
               <span class="hidden sm:inline">.html</span>
             </button>
 
-            <button type="button" id="btn-open-gh-apk" class="p-2.5 rounded-2xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/40 active:scale-95 shrink-0 flex items-center gap-1 text-xs font-bold" title="Actualiser build-apk.yml &amp; générer .APK via GitHub Actions">
+            <button type="button" id="btn-open-gh-apk" class="p-2.5 rounded-2xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/40 active:scale-95 shrink-0 flex items-center gap-1 text-xs font-bold" title="Générer .APK via GitHub Actions">
               <i data-lucide="smartphone" class="w-4 h-4"></i>
               <span class="hidden sm:inline">.APK</span>
             </button>
@@ -2078,7 +2078,7 @@ jobs:
 
       triggerBtn?.addEventListener('click', async () => {
         clearPollTimer();
-        const { owner, repo, workflowRaw, appName, token, customYaml } = getFormValues();
+        const { owner, repo, workflowRaw, appName, token } = getFormValues();
         const workflowFileName = normalizeWorkflowPath(workflowRaw).replace(/^\.github\/workflows\//, '');
 
         const rawCode = typeof getCurrentCodeFromAnySource === 'function'
@@ -2112,10 +2112,10 @@ jobs:
         saveCfg({ owner, repo, workflow: workflowRaw, appName, token });
         triggerBtn.disabled = true;
         if (updateWorkflowBtn) updateWorkflowBtn.disabled = true;
-        if (statusEl) statusEl.textContent = "Actualisation de build-apk.yml puis lancement du build...";
+        if (statusEl) statusEl.textContent = "Lancement du build .APK sur GitHub Actions...";
 
         try {
-          const { branch } = await upsertWorkflowFile({ owner, repo, workflowRaw, appName, token, customYaml });
+          const branch = await getDefaultBranch(owner, repo, token);
 
           const startedAtMs = Date.now();
           const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows/${encodeURIComponent(workflowFileName)}/dispatches`;
@@ -2141,7 +2141,7 @@ jobs:
           }
 
           if (statusEl) {
-            statusEl.innerHTML = `Build lancé sur <code>${escapeHtml(branch)}</code> pour <strong>${escapeHtml(appName)}</strong>. Suivi automatique de la compilation en cours...`;
+            statusEl.innerHTML = `Build lancé sur <code>${escapeHtml(branch)}</code> pour <strong>${escapeHtml(appName)}</strong> (workflow inchangé). Suivi automatique de la compilation en cours...`;
           }
           if (typeof showToast === 'function') {
             showToast("Build .APK déclenché — suivi en cours", "success");
