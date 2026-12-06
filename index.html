@@ -1786,9 +1786,25 @@ jobs:
         };
       }
 
-      async function getExistingFileSha(owner, repo, filePath, token) {
+      async function getDefaultBranch(owner, repo, token) {
+        try {
+          const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, {
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Accept': 'application/vnd.github+json'
+            }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.default_branch) return data.default_branch;
+          }
+        } catch (_) {}
+        return 'main';
+      }
+
+      async function getExistingFileSha(owner, repo, filePath, branch, token) {
         const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
-        const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}?ref=main`;
+        const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}`;
         const res = await fetch(url, {
           method: 'GET',
           headers: {
@@ -1822,36 +1838,46 @@ jobs:
         const workflowPath = normalizeWorkflowPath(workflowRaw);
         const encodedPath = workflowPath.split('/').map(encodeURIComponent).join('/');
         const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+        const branch = await getDefaultBranch(owner, repo, token);
 
         const yamlContent = resolveYamlPayload({ appName, customYaml });
         saveCustomYaml(yamlContent);
 
-        const sha = await getExistingFileSha(owner, repo, workflowPath, token);
-        const payload = {
-          message: `chore(ci): actualise ${workflowPath} depuis DevStudio`,
-          content: utf8ToBase64(yamlContent),
-          branch: 'main'
-        };
-        if (sha) {
-          payload.sha = sha;
-        }
+        let sha = await getExistingFileSha(owner, repo, workflowPath, branch, token);
 
-        const res = await fetch(url, {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Accept': 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(payload)
-        });
+        const sendPut = async (currentSha) => {
+          const payload = {
+            message: `chore(ci): actualise ${workflowPath} depuis DevStudio`,
+            content: utf8ToBase64(yamlContent),
+            branch
+          };
+          if (currentSha) {
+            payload.sha = currentSha;
+          }
+          return fetch(url, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+        };
+
+        let res = await sendPut(sha);
+
+        if (res.status === 409) {
+          sha = await getExistingFileSha(owner, repo, workflowPath, branch, token);
+          res = await sendPut(sha);
+        }
 
         if (!res.ok) {
           const errBody = await res.text();
           throw new Error(`Mise à jour ${workflowPath} échouée (HTTP ${res.status}) : ${errBody.slice(0, 180)}`);
         }
 
-        return { workflowPath, updated: Boolean(sha) };
+        return { workflowPath, branch, updated: Boolean(sha) };
       }
 
       async function triggerArtifactDownload(downloadUrl, artifactName, token) {
@@ -2010,12 +2036,12 @@ jobs:
         if (statusEl) statusEl.textContent = "Actualisation du fichier workflow sur GitHub...";
 
         try {
-          const { workflowPath, updated } = await upsertWorkflowFile({ owner, repo, workflowRaw, appName, token, customYaml });
+          const { workflowPath, branch, updated } = await upsertWorkflowFile({ owner, repo, workflowRaw, appName, token, customYaml });
           if (statusEl) {
-            statusEl.innerHTML = `${updated ? 'Fichier mis à jour' : 'Fichier créé'} : <code>${escapeHtml(workflowPath)}</code> sur <code>main</code>.`;
+            statusEl.innerHTML = `${updated ? 'Fichier mis à jour' : 'Fichier créé'} : <code>${escapeHtml(workflowPath)}</code> sur <code>${escapeHtml(branch)}</code>.`;
           }
           if (typeof showToast === 'function') {
-            showToast(`${workflowPath} ${updated ? 'actualisé' : 'créé'} sur GitHub`, "success");
+            showToast(`${workflowPath} ${updated ? 'actualisé' : 'créé'} sur ${branch}`, "success");
           }
         } catch (err) {
           if (statusEl) statusEl.textContent = `Échec : ${err.message}`;
@@ -2064,7 +2090,7 @@ jobs:
         if (statusEl) statusEl.textContent = "Actualisation de build-apk.yml puis lancement du build...";
 
         try {
-          await upsertWorkflowFile({ owner, repo, workflowRaw, appName, token, customYaml });
+          const { branch } = await upsertWorkflowFile({ owner, repo, workflowRaw, appName, token, customYaml });
 
           const startedAtMs = Date.now();
           const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows/${encodeURIComponent(workflowFileName)}/dispatches`;
@@ -2076,7 +2102,7 @@ jobs:
               'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-              ref: 'main',
+              ref: branch,
               inputs: {
                 app_name: appName.slice(0, 80),
                 html_base64: b64
@@ -2090,7 +2116,7 @@ jobs:
           }
 
           if (statusEl) {
-            statusEl.innerHTML = `Build lancé pour <strong>${escapeHtml(appName)}</strong>. Suivi automatique de la compilation en cours...`;
+            statusEl.innerHTML = `Build lancé sur <code>${escapeHtml(branch)}</code> pour <strong>${escapeHtml(appName)}</strong>. Suivi automatique de la compilation en cours...`;
           }
           if (typeof showToast === 'function') {
             showToast("Build .APK déclenché — suivi en cours", "success");
