@@ -3,1804 +3,963 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gestion de Chantiers</title>
+  <title>Calculatrice Mobile</title>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
 /* --- Bloc 1 (CSS) --- */
-/* Reset et base */
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
+:root {
+            --bg-color: #121212;
+            --primary-color: #BB86FC;
+            --secondary-color: #3700B3;
+            --surface-color: #1E1E1E;
+            --on-surface-color: #E1E1E1;
+            --error-color: #CF6679;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B3B3B3;
+            --border-radius: 8px;
+            --spacing: 8px;
+            --font-mono: 'Courier New', monospace;
+            --font-sans: 'Roboto', sans-serif;
+        }
+
+        * {
             margin: 0;
             padding: 0;
-        }
-
-        html,
-        body {
-            width: 100%;
-            height: 100%;
-            overflow-x: hidden;
-            background-color: #121212;
-            color: #eee;
-            font-family: system-ui, sans-serif;
+            box-sizing: border-box;
         }
 
         body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            height: 100dvh;
             display: flex;
             flex-direction: column;
-        }
-
-        /* Header */
-        header {
-            background-color: #1e1e1e;
-            padding: 10px 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: relative;
-            z-index: 10;
-        }
-
-        h1 {
-            font-size: 1.2rem;
-            font-weight: 600;
-            margin: 0;
-        }
-
-        /* Boutons d'action */
-        .action-buttons {
-            display: flex;
-            gap: 10px;
-        }
-
-        .action-btn {
-            background-color: #333;
-            color: #eee;
-            border: none;
-            border-radius: 4px;
-            padding: 8px 12px;
-            font-size: 0.9rem;
-            cursor: pointer;
-            min-height: 44px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .action-btn:hover {
-            background-color: #444;
-        }
-
-        /* Contenu principal */
-        main {
-            flex: 1;
-            padding: 15px;
-            padding-bottom: 70px;
-            overflow-y: auto;
-        }
-
-        /* Navigation basse fixe */
-        nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background-color: #1e1e1e;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            padding: 10px 0;
-            z-index: 100;
-        }
-
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: #aaa;
-            text-decoration: none;
-            font-size: 0.8rem;
-            min-height: 44px;
-        }
-
-        .nav-item.active {
-            color: #4CAF50;
-        }
-
-        .nav-icon {
-            font-size: 1.5rem;
-            margin-bottom: 4px;
-        }
-
-        /* Sections */
-        .section {
-            display: none;
-        }
-
-        .section.active {
-            display: block;
-        }
-
-        /* Tableau de bord */
-        .dashboard {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 15px;
-        }
-
-        .kpi-card {
-            background-color: #1e1e1e;
-            border-radius: 8px;
-            padding: 15px;
-        }
-
-        .kpi-title {
-            font-size: 0.9rem;
-            color: #aaa;
-            margin-bottom: 10px;
-        }
-
-        .kpi-value {
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        .kpi-progress {
-            height: 8px;
-            background-color: #333;
-            border-radius: 4px;
             overflow: hidden;
         }
 
-        .progress-bar {
-            height: 100%;
-            background-color: #4CAF50;
-            border-radius: 4px;
-        }
-
-        .filter-buttons {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        .filter-btn {
-            background-color: #333;
-            color: #eee;
-            border: none;
-            border-radius: 4px;
-            padding: 8px 12px;
-            font-size: 0.9rem;
-            cursor: pointer;
-            min-height: 44px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .filter-btn.active {
-            background-color: #4CAF50;
-        }
-
-        /* Liste des chantiers */
-        .projects-list {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 15px;
-        }
-
-        .project-card {
-            background-color: #1e1e1e;
-            border-radius: 8px;
-            padding: 15px;
-            cursor: pointer;
-        }
-
-        .project-card:hover {
-            background-color: #2a2a2a;
-        }
-
-        .project-header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 10px;
-        }
-
-        .project-client {
-            font-size: 1.1rem;
-            font-weight: 600;
-        }
-
-        .project-status {
-            font-size: 0.9rem;
-            color: #aaa;
-        }
-
-        .project-status.active {
-            color: #4CAF50;
-        }
-
-        .project-details {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 10px;
-        }
-
-        .project-date,
-        .project-value {
-            font-size: 0.9rem;
-        }
-
-        .project-actions {
-            display: flex;
-            gap: 10px;
-            justify-content: flex-end;
-        }
-
-        .project-btn {
-            background-color: #333;
-            color: #eee;
-            border: none;
-            border-radius: 4px;
-            padding: 6px 10px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            min-height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .project-btn:hover {
-            background-color: #444;
-        }
-
-        /* Formulaire d'ajout/édition */
-        .project-form {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 15px;
-        }
-
-        .form-group {
+        .app-container {
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            height: 100%;
         }
 
-        .form-label {
-            font-size: 0.9rem;
-            color: #aaa;
-        }
-
-        .form-input,
-        .form-select,
-        .form-textarea {
-            background-color: #333;
-            color: #eee;
-            border: none;
-            border-radius: 4px;
-            padding: 10px;
-            font-size: 1rem;
-            min-height: 44px;
-        }
-
-        .form-textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        .form-actions {
+        .display-container {
+            background-color: var(--surface-color);
+            padding: var(--spacing);
+            border-radius: var(--border-radius);
+            margin: var(--spacing);
+            min-height: 120px;
             display: flex;
-            gap: 10px;
-            justify-content: flex-end;
-        }
-
-        .form-btn {
-            background-color: #333;
-            color: #eee;
-            border: none;
-            border-radius: 4px;
-            padding: 10px 15px;
-            font-size: 1rem;
-            cursor: pointer;
-            min-height: 44px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .form-btn:hover {
-            background-color: #444;
-        }
-
-        .form-btn.primary {
-            background-color: #4CAF50;
-        }
-
-        .form-btn.primary:hover {
-            background-color: #45a049;
-        }
-
-        /* Export */
-        .export-section {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 15px;
-        }
-
-        .export-btn {
-            background-color: #333;
-            color: #eee;
-            border: none;
-            border-radius: 4px;
-            padding: 10px 15px;
-            font-size: 1rem;
-            cursor: pointer;
-            min-height: 44px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-        }
-
-        .export-btn:hover {
-            background-color: #444;
-        }
-
-        .export-btn.primary {
-            background-color: #4CAF50;
-        }
-
-        .export-btn.primary:hover {
-            background-color: #45a049;
-        }
-
-        /* Modales */
-        .modal {
-            position: fixed;
-            inset: 0;
-            background-color: rgba(0, 0, 0, 0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 15px;
-        }
-
-        .modal-content {
-            background-color: #1e1e1e;
-            border-radius: 8px;
-            padding: 20px;
-            width: 100%;
-            max-height: 85dvh;
-            overflow-y: auto;
-        }
-
-        .modal-header {
-            display: flex;
+            flex-direction: column;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
         }
 
-        .modal-title {
+        .expression {
+            font-family: var(--font-mono);
             font-size: 1.2rem;
-            font-weight: 600;
+            color: var(--text-secondary);
+            text-align: right;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        .close-btn {
-            background-color: transparent;
-            color: #eee;
-            border: none;
+        .result {
+            font-family: var(--font-mono);
+            font-size: 2rem;
+            color: var(--text-primary);
+            text-align: right;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .tabs-container {
+            display: flex;
+            justify-content: space-around;
+            margin: var(--spacing);
+        }
+
+        .tab {
+            padding: var(--spacing);
+            border-radius: var(--border-radius);
+            background-color: var(--surface-color);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background-color: var(--primary-color);
+            color: var(--text-primary);
+        }
+
+        .keyboard-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--spacing);
+            padding: var(--spacing);
+            flex-grow: 1;
+        }
+
+        .key {
+            background-color: var(--surface-color);
+            color: var(--text-primary);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-size: 1.5rem;
             cursor: pointer;
-            padding: 5px;
+            transition: all 0.2s;
+            aspect-ratio: 1;
         }
 
-        .close-btn:hover {
-            color: #aaa;
+        .key:active {
+            transform: scale(0.95);
+            background-color: var(--secondary-color);
         }
 
-        /* Modale de détails du chantier */
-        .project-details-modal {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 15px;
+        .key.operator {
+            background-color: var(--primary-color);
+            color: var(--text-primary);
         }
 
-        .items-list {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 10px;
+        .key.function {
+            background-color: var(--error-color);
+            color: var(--text-primary);
         }
 
-        .item-card {
-            background-color: #333;
-            border-radius: 4px;
-            padding: 10px;
+        .history-container {
+            display: none;
+            flex-direction: column;
+            padding: var(--spacing);
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .history-item {
+            background-color: var(--surface-color);
+            padding: var(--spacing);
+            margin-bottom: var(--spacing);
+            border-radius: var(--border-radius);
             display: flex;
             justify-content: space-between;
-            align-items: center;
-        }
-
-        .item-info {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .item-name {
-            font-size: 1rem;
-            font-weight: 600;
-        }
-
-        .item-category {
-            font-size: 0.9rem;
-            color: #aaa;
-        }
-
-        .item-value {
-            font-size: 1rem;
-            font-weight: 600;
-        }
-
-        .item-actions {
-            display: flex;
-            gap: 10px;
-        }
-
-        .item-btn {
-            background-color: #444;
-            color: #eee;
-            border: none;
-            border-radius: 4px;
-            padding: 6px 10px;
-            font-size: 0.8rem;
             cursor: pointer;
-            min-height: 36px;
+        }
+
+        .history-item:active {
+            transform: scale(0.98);
+            background-color: var(--secondary-color);
+        }
+
+        .history-expression {
+            color: var(--text-secondary);
+        }
+
+        .history-result {
+            color: var(--text-primary);
+        }
+
+        .scientific-container {
+            display: none;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--spacing);
+            padding: var(--spacing);
+            flex-grow: 1;
+        }
+
+        .scientific-key {
+            background-color: var(--surface-color);
+            color: var(--text-primary);
+            border-radius: var(--border-radius);
             display: flex;
             align-items: center;
             justify-content: center;
-        }
-
-        .item-btn:hover {
-            background-color: #555;
-        }
-
-        .item-btn.delete {
-            background-color: #d32f2f;
-        }
-
-        .item-btn.delete:hover {
-            background-color: #c62828;
-        }
-
-        /* Modale de confirmation */
-        .confirmation-modal {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 15px;
-        }
-
-        .confirmation-message {
-            font-size: 1rem;
-            margin-bottom: 20px;
-        }
-
-        .confirmation-actions {
-            display: flex;
-            gap: 10px;
-            justify-content: flex-end;
-        }
-
-        .confirmation-btn {
-            background-color: #333;
-            color: #eee;
-            border: none;
-            border-radius: 4px;
-            padding: 10px 15px;
-            font-size: 1rem;
+            font-size: 1.2rem;
             cursor: pointer;
-            min-height: 44px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            transition: all 0.2s;
+            aspect-ratio: 1;
         }
 
-        .confirmation-btn:hover {
-            background-color: #444;
+        .scientific-key:active {
+            transform: scale(0.95);
+            background-color: var(--secondary-color);
         }
 
-        .confirmation-btn.primary {
-            background-color: #d32f2f;
-        }
-
-        .confirmation-btn.primary:hover {
-            background-color: #c62828;
+        .scientific-key.function {
+            background-color: var(--error-color);
+            color: var(--text-primary);
         }
 
 /* --- Bloc 2 (CSS) --- */
-/* Styles déjà définis dans le Bloc 1/3 */
-
-/* --- Bloc 3 (CSS) --- */
-/* Styles déjà définis dans le Bloc 1/3 */
-
-/* --- Bloc 4 (CSS) --- */
-body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f4f4f4;
-        }
-
-        .container {
-            width: 80%;
-            margin: auto;
-            overflow: hidden;
-        }
-
-        header {
-            background: #35424a;
-            color: white;
-            padding-top: 30px;
-            min-height: 70px;
-            border-bottom: #e8491d 3px solid;
-        }
-
-        header a {
-            color: white;
-            text-decoration: none;
-            text-transform: uppercase;
-            font-size: 16px;
-        }
-
-        header ul {
-            padding: 0;
-            margin: 0;
-            list-style: none;
-            overflow: hidden;
-        }
-
-        header li {
-            float: left;
-            display: inline;
-            padding: 0 20px 0 20px;
-        }
-
-        header #branding {
-            float: left;
-        }
-
-        header #branding h1 {
-            margin: 0;
-        }
-
-        header nav {
-            float: right;
-            margin-top: 10px;
-        }
-
-        header .highlight, header .current a {
-            color: #e8491d;
-            font-weight: bold;
-        }
-
-        header a:hover {
-            color: #cccccc;
-            font-weight: bold;
-        }
-
-        .section {
-            padding: 20px;
-            background: #fff;
-            margin-bottom: 20px;
-        }
-
-        .section h2 {
-            margin-top: 0;
-        }
-
-        .nav-btn {
-            background: #35424a;
-            color: #fff;
-            padding: 10px 20px;
-            text-decoration: none;
-            border: none;
-            cursor: pointer;
-        }
-
-        .nav-btn.active {
-            background: #e8491d;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        table, th, td {
-            border: 1px solid #ddd;
-        }
-
-        th, td {
-            padding: 10px;
-            text-align: left;
-        }
-
-        th {
-            background-color: #f2f2f2;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%;
-            padding: 8px;
-            box-sizing: border-box;
-        }
-
-        .form-group textarea {
-            height: 100px;
-        }
-
-        button {
-            background: #35424a;
-            color: #fff;
-            padding: 10px 20px;
-            border: none;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #e8491d;
-        }
-
-        .chart-container {
-            position: relative;
-            height: 300px;
-            width: 100%;
-        }
+/* Styles déjà définis dans le Bloc 1 */
   </style>
 </head>
 <body>
 <!-- ========== BLOC 1 ========== -->
-<title>Atelier Débarras & Estimation</title>
+<title>Calculatrice Mobile</title>
     
 
 
-    <header>
-        <h1>Atelier Débarras</h1>
-        <div class="action-buttons">
-            <button class="action-btn" id="reset-data">Réinitialiser</button>
+    <div class="app-container">
+        <div class="display-container">
+            <div class="expression" id="expression"></div>
+            <div class="result" id="result">0</div>
         </div>
-    </header>
 
-    <main>
-        <!-- Tableau de bord -->
-        <section class="section active" id="dashboard">
-            <div class="filter-buttons">
-                <button class="filter-btn active" data-filter="all">Tous</button>
-                <button class="filter-btn" data-filter="active">En cours</button>
-                <button class="filter-btn" data-filter="completed">Terminés</button>
-            </div>
-
-            <div class="dashboard">
-                <div class="kpi-card">
-                    <div class="kpi-title">Chantiers actifs</div>
-                    <div class="kpi-value" id="active-projects-count">0</div>
-                    <div class="kpi-progress">
-                        <div class="progress-bar" id="active-projects-progress" style="width: 0%;"></div>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="kpi-title">Valeur estimée des objets</div>
-                    <div class="kpi-value" id="estimated-value">0 €</div>
-                    <div class="kpi-progress">
-                        <div class="progress-bar" id="estimated-value-progress" style="width: 0%;"></div>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="kpi-title">Total facturé net</div>
-                    <div class="kpi-value" id="net-total">0 €</div>
-                    <div class="kpi-progress">
-                        <div class="progress-bar" id="net-total-progress" style="width: 0%;"></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Liste des chantiers -->
-        <section class="section" id="projects">
-            <div class="form-group">
-                <input type="text" class="form-input" id="search-projects" placeholder="Rechercher un chantier...">
-            </div>
-
-            <div class="projects-list" id="projects-list">
-                <!-- Les cartes de chantiers seront ajoutées dynamiquement -->
-            </div>
-        </section>
-
-        <!-- Formulaire d'ajout/édition -->
-        <section class="section" id="add-project">
-            <form class="project-form" id="project-form">
-                <input type="hidden" id="project-id">
-
-                <div class="form-group">
-                    <label for="client" class="form-label">Client</label>
-                    <input type="text" class="form-input" id="client" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="address" class="form-label">Adresse</label>
-                    <input type="text" class="form-input" id="address" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="date" class="form-label">Date prévue</label>
-                    <input type="date" class="form-input" id="date" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="prestation" class="form-label">Montant de prestation (€)</label>
-                    <input type="number" class="form-input" id="prestation" min="0" step="0.01" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="estimation" class="form-label">Estimation des objets valorisables (€)</label>
-                    <input type="number" class="form-input" id="estimation" min="0" step="0.01" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="status" class="form-label">Statut</label>
-                    <select class="form-select" id="status" required>
-                        <option value="active">En cours</option>
-                        <option value="completed">Terminé</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="notes" class="form-label">Notes</label>
-                    <textarea class="form-textarea" id="notes"></textarea>
-                </div>
-
-                <div class="form-actions">
-                    <button type="button" class="form-btn" id="cancel-project">Annuler</button>
-                    <button type="submit" class="form-btn primary" id="save-project">Enregistrer</button>
-                </div>
-            </form>
-        </section>
-
-        <!-- Export -->
-        <section class="section" id="export">
-            <div class="export-section">
-                <button class="export-btn primary" id="export-json">Exporter en JSON</button>
-                <button class="export-btn primary" id="export-csv">Exporter en CSV</button>
-            </div>
-        </section>
-    </main>
-
-    <!-- Navigation basse fixe -->
-    <nav>
-        <a href="#dashboard" class="nav-item active" data-section="dashboard">
-            <span class="nav-icon">📊</span>
-            <span>Tableau</span>
-        </a>
-        <a href="#projects" class="nav-item" data-section="projects">
-            <span class="nav-icon">🏠</span>
-            <span>Chantiers</span>
-        </a>
-        <a href="#add-project" class="nav-item" data-section="add-project">
-            <span class="nav-icon">➕</span>
-            <span>Ajout</span>
-        </a>
-        <a href="#export" class="nav-item" data-section="export">
-            <span class="nav-icon">📤</span>
-            <span>Export</span>
-        </a>
-    </nav>
-
-    <!-- Modale de détails du chantier -->
-    <div class="modal" id="project-details-modal" style="display: none;">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title">Détails du chantier</h2>
-                <button class="close-btn" id="close-project-details">×</button>
-            </div>
-
-            <div class="project-details-modal">
-                <div class="form-group">
-                    <label for="item-name" class="form-label">Nom de l'objet</label>
-                    <input type="text" class="form-input" id="item-name" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="item-category" class="form-label">Catégorie</label>
-                    <select class="form-select" id="item-category" required>
-                        <option value="meubles">Meubles</option>
-                        <option value="électroménager">Électroménager</option>
-                        <option value="décoration">Décoration</option>
-                        <option value="autre">Autre</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="item-value" class="form-label">Valeur estimée (€)</label>
-                    <input type="number" class="form-input" id="item-value" min="0" step="0.01" required>
-                </div>
-
-                <div class="form-actions">
-                    <button type="button" class="form-btn primary" id="add-item">Ajouter</button>
-                </div>
-
-                <div class="items-list" id="items-list">
-                    <!-- Les cartes d'objets seront ajoutées dynamiquement -->
-                </div>
-            </div>
+        <div class="tabs-container">
+            <div class="tab active" id="standard-tab">Standard</div>
+            <div class="tab" id="scientific-tab">Scientifique</div>
+            <div class="tab" id="history-tab">Historique</div>
         </div>
-    </div>
 
-    <!-- Modale de confirmation -->
-    <div class="modal" id="confirmation-modal" style="display: none;">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title">Confirmation</h2>
-                <button class="close-btn" id="close-confirmation">×</button>
-            </div>
+        <div class="keyboard-container" id="standard-keyboard">
+            <div class="key function">AC</div>
+            <div class="key function">DEL</div>
+            <div class="key operator">%</div>
+            <div class="key operator">/</div>
+            <div class="key">7</div>
+            <div class="key">8</div>
+            <div class="key">9</div>
+            <div class="key operator">*</div>
+            <div class="key">4</div>
+            <div class="key">5</div>
+            <div class="key">6</div>
+            <div class="key operator">-</div>
+            <div class="key">1</div>
+            <div class="key">2</div>
+            <div class="key">3</div>
+            <div class="key operator">+</div>
+            <div class="key">0</div>
+            <div class="key">.</div>
+            <div class="key operator">±</div>
+            <div class="key operator">=</div>
+        </div>
 
-            <div class="confirmation-modal">
-                <p class="confirmation-message" id="confirmation-message">Êtes-vous sûr de vouloir supprimer cet élément ?</p>
+        <div class="scientific-container" id="scientific-keyboard">
+            <div class="scientific-key function">AC</div>
+            <div class="scientific-key function">DEL</div>
+            <div class="scientific-key operator">%</div>
+            <div class="scientific-key operator">/</div>
+            <div class="scientific-key">7</div>
+            <div class="scientific-key">8</div>
+            <div class="scientific-key">9</div>
+            <div class="scientific-key operator">*</div>
+            <div class="scientific-key">4</div>
+            <div class="scientific-key">5</div>
+            <div class="scientific-key">6</div>
+            <div class="scientific-key operator">-</div>
+            <div class="scientific-key">1</div>
+            <div class="scientific-key">2</div>
+            <div class="scientific-key">3</div>
+            <div class="scientific-key operator">+</div>
+            <div class="scientific-key">0</div>
+            <div class="scientific-key">.</div>
+            <div class="scientific-key operator">±</div>
+            <div class="scientific-key operator">=</div>
+            <div class="scientific-key">(</div>
+            <div class="scientific-key">)</div>
+            <div class="scientific-key">x²</div>
+            <div class="scientific-key">√x</div>
+        </div>
 
-                <div class="confirmation-actions">
-                    <button type="button" class="confirmation-btn" id="cancel-confirmation">Annuler</button>
-                    <button type="button" class="confirmation-btn primary" id="confirm-action">Confirmer</button>
-                </div>
-            </div>
+        <div class="history-container" id="history-container">
+            <!-- Historique sera généré dynamiquement -->
         </div>
     </div>
 
 <!-- ========== BLOC 2 ========== -->
-<title>Atelier Débarras & Estimation</title>
-    
-    
-
-
-    <!-- Structure HTML déjà définie dans le Bloc 1/3 -->
-
-<!-- ========== BLOC 3 ========== -->
-<title>Atelier Débarras & Estimation</title>
-    
+<title>Calculatrice Mobile</title>
     
 
 
-    <!-- Structure HTML déjà définie dans le Bloc 1/3 -->
-
-<!-- ========== BLOC 4 ========== -->
-<title>Gestion de Chantiers</title>
-    
-
-
-    <header>
-        <div class="container">
-            <div id="branding">
-                <h1>Gestion de Chantiers</h1>
-            </div>
-            <nav>
-                <ul>
-                    <li><button class="nav-btn active" data-target="dashboard">Tableau de bord</button></li>
-                    <li><button class="nav-btn" data-target="projects">Chantiers</button></li>
-                    <li><button class="nav-btn" data-target="add-project">Ajouter un chantier</button></li>
-                    <li><button class="nav-btn" data-target="export">Export</button></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
-
-    <div class="container">
-        <section id="dashboard" class="section">
-            <h2>Tableau de bord</h2>
-            <div class="chart-container">
-                <canvas id="statusChart"></canvas>
-            </div>
-            <div class="chart-container">
-                <canvas id="prestationChart"></canvas>
-            </div>
-        </section>
-
-        <section id="projects" class="section" style="display: none;">
-            <h2>Chantiers</h2>
-            <table id="projects-table">
-                <thead>
-                    <tr>
-                        <th>Client</th>
-                        <th>Adresse</th>
-                        <th>Date</th>
-                        <th>Prestation</th>
-                        <th>Estimation</th>
-                        <th>Statut</th>
-                        <th>Notes</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-        </section>
-
-        <section id="add-project" class="section" style="display: none;">
-            <h2>Ajouter un chantier</h2>
-            <form id="add-project-form">
-                <div class="form-group">
-                    <label for="client">Client:</label>
-                    <input type="text" id="client" required>
-                </div>
-                <div class="form-group">
-                    <label for="address">Adresse:</label>
-                    <input type="text" id="address" required>
-                </div>
-                <div class="form-group">
-                    <label for="date">Date:</label>
-                    <input type="date" id="date" required>
-                </div>
-                <div class="form-group">
-                    <label for="prestation">Prestation:</label>
-                    <input type="number" id="prestation" required>
-                </div>
-                <div class="form-group">
-                    <label for="estimation">Estimation:</label>
-                    <input type="number" id="estimation" required>
-                </div>
-                <div class="form-group">
-                    <label for="status">Statut:</label>
-                    <select id="status" required>
-                        <option value="En cours">En cours</option>
-                        <option value="Terminé">Terminé</option>
-                        <option value="Annulé">Annulé</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="notes">Notes:</label>
-                    <textarea id="notes"></textarea>
-                </div>
-                <button type="submit">Ajouter</button>
-            </form>
-        </section>
-
-        <section id="export" class="section" style="display: none;">
-            <h2>Export</h2>
-            <button id="reset-data">Réinitialiser les données</button>
-            <button id="export-json">Exporter en JSON</button>
-            <button id="export-csv">Exporter en CSV</button>
-        </section>
-    </div>
+    <!-- Structure HTML déjà définie dans le Bloc 1 -->
   <script>
-// --- Bloc 1 (JS) ---
-try {
-// Le code JavaScript sera ajouté dans le Bloc 3/3
-} catch (err) { console.error('Erreur bloc 1:', err); }
-
 // --- Bloc 2 (JS) ---
 try {
 // État de l'application
-        let appState = {
-            chantiers: [],
-            categories: ['Électroménager', 'Meubles', 'Décoration', 'Vêtements', 'Autres'],
-            currentChantierId: null,
-            currentObjectId: null,
-            filters: {
-                status: 'Tous'
+        const appState = {
+            currentMode: 'standard',
+            currentExpression: '',
+            currentResult: '',
+            history: [],
+            preferences: {
+                mode: 'standard',
+                soundEnabled: false,
+                vibrationEnabled: false
             }
         };
 
-        // Fonction pour sauvegarder l'état dans localStorage
-        function saveState() {
-            try {
-                localStorage.setItem('debarrasAppState', JSON.stringify(appState));
-            } catch (error) {
-                console.error('Erreur lors de la sauvegarde dans localStorage:', error);
+        // Parseur mathématique sécurisé
+        class MathParser {
+            constructor() {
+                this.operators = {
+                    '+': { precedence: 1, fn: (a, b) => a + b },
+                    '-': { precedence: 1, fn: (a, b) => a - b },
+                    '*': { precedence: 2, fn: (a, b) => a * b },
+                    '/': { precedence: 2, fn: (a, b) => {
+                        if (b === 0) throw new Error('Division par zéro');
+                        return a / b;
+                    }},
+                    '^': { precedence: 3, fn: (a, b) => Math.pow(a, b) },
+                    '%': { precedence: 3, fn: (a, b) => (a * b) / 100 }
+                };
+            }
+
+            tokenize(expression) {
+                const tokens = [];
+                let currentNumber = '';
+
+                for (let i = 0; i < expression.length; i++) {
+                    const char = expression[i];
+
+                    if (/\d|\./.test(char)) {
+                        currentNumber += char;
+                    } else {
+                        if (currentNumber) {
+                            tokens.push(parseFloat(currentNumber));
+                            currentNumber = '';
+                        }
+
+                        if (char in this.operators || char === '(' || char === ')') {
+                            tokens.push(char);
+                        }
+                    }
+                }
+
+                if (currentNumber) {
+                    tokens.push(parseFloat(currentNumber));
+                }
+
+                return tokens;
+            }
+
+            shuntingYard(tokens) {
+                const output = [];
+                const operatorStack = [];
+
+                for (const token of tokens) {
+                    if (typeof token === 'number') {
+                        output.push(token);
+                    } else if (token in this.operators) {
+                        while (
+                            operatorStack.length > 0 &&
+                            operatorStack[operatorStack.length - 1] !== '(' &&
+                            this.operators[operatorStack[operatorStack.length - 1]].precedence >= this.operators[token].precedence
+                        ) {
+                            output.push(operatorStack.pop());
+                        }
+                        operatorStack.push(token);
+                    } else if (token === '(') {
+                        operatorStack.push(token);
+                    } else if (token === ')') {
+                        while (operatorStack.length > 0 && operatorStack[operatorStack.length - 1] !== '(') {
+                            output.push(operatorStack.pop());
+                        }
+                        operatorStack.pop(); // Remove '('
+                    }
+                }
+
+                while (operatorStack.length > 0) {
+                    output.push(operatorStack.pop());
+                }
+
+                return output;
+            }
+
+            evaluateRPN(rpn) {
+                const stack = [];
+
+                for (const token of rpn) {
+                    if (typeof token === 'number') {
+                        stack.push(token);
+                    } else if (token in this.operators) {
+                        const b = stack.pop();
+                        const a = stack.pop();
+                        stack.push(this.operators[token].fn(a, b));
+                    }
+                }
+
+                if (stack.length !== 1) {
+                    throw new Error('Expression invalide');
+                }
+
+                return stack[0];
+            }
+
+            evaluate(expression) {
+                try {
+                    const tokens = this.tokenize(expression);
+                    const rpn = this.shuntingYard(tokens);
+                    return this.evaluateRPN(rpn);
+                } catch (error) {
+                    return error.message;
+                }
             }
         }
 
-        // Fonction pour charger l'état depuis localStorage
-        function loadState() {
-            try {
-                const savedState = localStorage.getItem('debarrasAppState');
-                if (savedState) {
-                    appState = JSON.parse(savedState);
+        // Gestion du stockage local
+        class LocalStorageManager {
+            constructor() {
+                this.storageKey = 'calculatorAppData';
+            }
+
+            saveData(data) {
+                try {
+                    localStorage.setItem(this.storageKey, JSON.stringify(data));
+                } catch (error) {
+                    console.error('Erreur lors de la sauvegarde des données:', error);
+                }
+            }
+
+            loadData() {
+                try {
+                    const data = localStorage.getItem(this.storageKey);
+                    return data ? JSON.parse(data) : null;
+                } catch (error) {
+                    console.error('Erreur lors du chargement des données:', error);
+                    return null;
+                }
+            }
+
+            clearHistory() {
+                try {
+                    const data = this.loadData() || {};
+                    data.history = [];
+                    this.saveData(data);
+                } catch (error) {
+                    console.error('Erreur lors de l\'effacement de l\'historique:', error);
+                }
+            }
+        }
+
+        // Logique métier
+        class CalculatorLogic {
+            constructor() {
+                this.parser = new MathParser();
+                this.storage = new LocalStorageManager();
+                this.loadState();
+            }
+
+            loadState() {
+                const savedData = this.storage.loadData();
+                if (savedData) {
+                    appState.currentMode = savedData.preferences.mode || 'standard';
+                    appState.history = savedData.history || [];
+                    appState.preferences = savedData.preferences || appState.preferences;
+                }
+            }
+
+            saveState() {
+                this.storage.saveData({
+                    history: appState.history,
+                    preferences: appState.preferences
+                });
+            }
+
+            updateExpression(value) {
+                appState.currentExpression += value;
+                this.updateResult();
+            }
+
+            updateResult() {
+                if (appState.currentExpression) {
+                    const result = this.parser.evaluate(appState.currentExpression);
+                    appState.currentResult = typeof result === 'number' ? result.toString() : result;
                 } else {
-                    // Initialiser avec des données de démonstration si rien n'est sauvegardé
-                    initializeDemoData();
-                }
-            } catch (error) {
-                console.error('Erreur lors du chargement depuis localStorage:', error);
-                initializeDemoData();
-            }
-        }
-
-        // Fonction pour initialiser les données de démonstration
-        function initializeDemoData() {
-            appState.chantiers = [
-                {
-                    id: 'chantier-1',
-                    client: 'Jean Dupont',
-                    adresse: '123 Rue de la République, 75001 Paris',
-                    date: '2023-10-15',
-                    prestation: 250,
-                    estimation: 300,
-                    statut: 'En cours',
-                    notes: 'Chantier en cours de traitement',
-                    objets: [
-                        { id: 'objet-1', nom: 'Lave-linge', categorie: 'Électroménager', valeur: 150 },
-                        { id: 'objet-2', nom: 'Table en bois', categorie: 'Meubles', valeur: 50 }
-                    ]
-                },
-                {
-                    id: 'chantier-2',
-                    client: 'Marie Martin',
-                    adresse: '456 Avenue des Champs, 75008 Paris',
-                    date: '2023-10-20',
-                    prestation: 300,
-                    estimation: 400,
-                    statut: 'Terminé',
-                    notes: 'Chantier terminé avec succès',
-                    objets: [
-                        { id: 'objet-3', nom: 'Canapé', categorie: 'Meubles', valeur: 200 },
-                        { id: 'objet-4', nom: 'Tableau', categorie: 'Décoration', valeur: 100 }
-                    ]
-                }
-            ];
-            saveState();
-        }
-
-        // Fonction pour calculer les KPI
-        function calculateKPIs() {
-            const chantiersActifs = appState.chantiers.filter(chantier => chantier.statut === 'En cours').length;
-            const valeurEstimee = appState.chantiers.reduce((total, chantier) => {
-                return total + chantier.objets.reduce((sum, objet) => sum + objet.valeur, 0);
-            }, 0);
-            const totalFacture = appState.chantiers.reduce((total, chantier) => {
-                if (chantier.statut === 'Terminé') {
-                    return total + (chantier.prestation - chantier.estimation);
-                }
-                return total;
-            }, 0);
-
-            return {
-                chantiersActifs,
-                valeurEstimee,
-                totalFacture
-            };
-        }
-
-        // Fonction pour ajouter un nouveau chantier
-        function addChantier(chantier) {
-            chantier.id = 'chantier-' + Date.now();
-            chantier.objets = [];
-            appState.chantiers.push(chantier);
-            saveState();
-        }
-
-        // Fonction pour mettre à jour un chantier
-        function updateChantier(id, updatedChantier) {
-            const index = appState.chantiers.findIndex(chantier => chantier.id === id);
-            if (index !== -1) {
-                appState.chantiers[index] = { ...appState.chantiers[index], ...updatedChantier };
-                saveState();
-            }
-        }
-
-        // Fonction pour supprimer un chantier
-        function deleteChantier(id) {
-            appState.chantiers = appState.chantiers.filter(chantier => chantier.id !== id);
-            saveState();
-        }
-
-        // Fonction pour ajouter un objet à un chantier
-        function addObjectToChantier(chantierId, objet) {
-            const chantier = appState.chantiers.find(c => c.id === chantierId);
-            if (chantier) {
-                objet.id = 'objet-' + Date.now();
-                chantier.objets.push(objet);
-                saveState();
-            }
-        }
-
-        // Fonction pour mettre à jour un objet dans un chantier
-        function updateObjectInChantier(chantierId, objetId, updatedObjet) {
-            const chantier = appState.chantiers.find(c => c.id === chantierId);
-            if (chantier) {
-                const objetIndex = chantier.objets.findIndex(o => o.id === objetId);
-                if (objetIndex !== -1) {
-                    chantier.objets[objetIndex] = { ...chantier.objets[objetIndex], ...updatedObjet };
-                    saveState();
+                    appState.currentResult = '';
                 }
             }
-        }
 
-        // Fonction pour supprimer un objet d'un chantier
-        function deleteObjectFromChantier(chantierId, objetId) {
-            const chantier = appState.chantiers.find(c => c.id === chantierId);
-            if (chantier) {
-                chantier.objets = chantier.objets.filter(objet => objet.id !== objetId);
-                saveState();
+            clearAll() {
+                appState.currentExpression = '';
+                appState.currentResult = '';
+            }
+
+            deleteLast() {
+                appState.currentExpression = appState.currentExpression.slice(0, -1);
+                this.updateResult();
+            }
+
+            calculate() {
+                if (appState.currentExpression) {
+                    const result = this.parser.evaluate(appState.currentExpression);
+                    if (typeof result === 'number') {
+                        const calculation = {
+                            expression: appState.currentExpression,
+                            result: result.toString(),
+                            timestamp: new Date().toISOString()
+                        };
+                        appState.history.unshift(calculation);
+                        appState.currentExpression = result.toString();
+                        appState.currentResult = '';
+                        this.saveState();
+                    } else {
+                        appState.currentResult = result;
+                    }
+                }
+            }
+
+            useHistoryItem(index) {
+                if (index >= 0 && index < appState.history.length) {
+                    appState.currentExpression = appState.history[index].result;
+                    this.updateResult();
+                }
+            }
+
+            clearHistory() {
+                this.storage.clearHistory();
+                appState.history = [];
+            }
+
+            toggleMode(mode) {
+                appState.currentMode = mode;
+                appState.preferences.mode = mode;
+                this.saveState();
+            }
+
+            toggleSound() {
+                appState.preferences.soundEnabled = !appState.preferences.soundEnabled;
+                this.saveState();
+            }
+
+            toggleVibration() {
+                appState.preferences.vibrationEnabled = !appState.preferences.vibrationEnabled;
+                this.saveState();
             }
         }
 
-        // Fonction pour exporter les données en JSON
-        function exportToJSON() {
+        // Initialisation de l'application
+        document.addEventListener('DOMContentLoaded', () => {
             try {
-                const dataStr = JSON.stringify(appState.chantiers, null, 2);
-                const dataBlob = new Blob([dataStr], { type: 'application/json' });
-                const dataUrl = URL.createObjectURL(dataBlob);
-                const link = document.createElement('a');
-                link.href = dataUrl;
-                link.download = 'chantiers.json';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                URL.revokeObjectURL(dataUrl);
-            } catch (error) {
-                console.error('Erreur lors de l\'export JSON:', error);
-            }
-        }
+                const calculator = new CalculatorLogic();
 
-        // Fonction pour exporter les données en CSV
-        function exportToCSV() {
-            try {
-                let csvContent = 'data:text/csv;charset=utf-8,';
-                csvContent += 'ID,Client,Adresse,Date,Prestation,Estimation,Statut,Notes\n';
+                // Branchement des événements
+                const standardKeys = document.querySelectorAll('.standard-key');
+                const scientificKeys = document.querySelectorAll('.scientific-key');
+                const clearBtn = document.getElementById('clear-btn');
+                const deleteBtn = document.getElementById('delete-btn');
+                const equalsBtn = document.getElementById('equals-btn');
+                const standardTab = document.getElementById('standard-tab');
+                const scientificTab = document.getElementById('scientific-tab');
+                const historyTab = document.getElementById('history-tab');
 
-                appState.chantiers.forEach(chantier => {
-                    const row = [
-                        chantier.id,
-                        chantier.client,
-                        chantier.adresse,
-                        chantier.date,
-                        chantier.prestation,
-                        chantier.estimation,
-                        chantier.statut,
-                        chantier.notes
-                    ].join(',');
-                    csvContent += row + '\n';
+                if (clearBtn) {
+                    clearBtn.addEventListener('click', () => {
+                        calculator.clearAll();
+                        updateDisplay();
+                    });
+                }
+
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', () => {
+                        calculator.deleteLast();
+                        updateDisplay();
+                    });
+                }
+
+                if (equalsBtn) {
+                    equalsBtn.addEventListener('click', () => {
+                        calculator.calculate();
+                        updateDisplay();
+                        updateHistory();
+                    });
+                }
+
+                standardKeys.forEach(key => {
+                    if (key) {
+                        key.addEventListener('click', () => {
+                            calculator.updateExpression(key.textContent);
+                            updateDisplay();
+                        });
+                    }
                 });
 
-                const encodedUri = encodeURI(csvContent);
-                const link = document.createElement('a');
-                link.setAttribute('href', encodedUri);
-                link.setAttribute('download', 'chantiers.csv');
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+                scientificKeys.forEach(key => {
+                    if (key) {
+                        key.addEventListener('click', () => {
+                            const value = key.textContent;
+                            if (value === 'x²') {
+                                calculator.updateExpression('^2');
+                            } else if (value === '√x') {
+                                calculator.updateExpression('^(1/2)');
+                            } else if (value === '+/-') {
+                                calculator.updateExpression('*-1');
+                            } else {
+                                calculator.updateExpression(value);
+                            }
+                            updateDisplay();
+                        });
+                    }
+                });
+
+                if (standardTab) {
+                    standardTab.addEventListener('click', () => {
+                        calculator.toggleMode('standard');
+                        updateUI();
+                    });
+                }
+
+                if (scientificTab) {
+                    scientificTab.addEventListener('click', () => {
+                        calculator.toggleMode('scientific');
+                        updateUI();
+                    });
+                }
+
+                if (historyTab) {
+                    historyTab.addEventListener('click', () => {
+                        calculator.toggleMode('history');
+                        updateUI();
+                        updateHistory();
+                    });
+                }
+
+                // Fonctions de mise à jour de l'interface
+                function updateDisplay() {
+                    const expressionDisplay = document.getElementById('expression-display');
+                    const resultDisplay = document.getElementById('result-display');
+
+                    if (expressionDisplay) {
+                        expressionDisplay.textContent = appState.currentExpression;
+                    }
+
+                    if (resultDisplay) {
+                        resultDisplay.textContent = appState.currentResult;
+                    }
+                }
+
+                function updateUI() {
+                    const standardKeyboard = document.getElementById('standard-keyboard');
+                    const scientificKeyboard = document.getElementById('scientific-keyboard');
+                    const historyContainer = document.getElementById('history-container');
+
+                    if (standardKeyboard && scientificKeyboard && historyContainer) {
+                        if (appState.currentMode === 'standard') {
+                            standardKeyboard.style.display = 'grid';
+                            scientificKeyboard.style.display = 'none';
+                            historyContainer.style.display = 'none';
+                        } else if (appState.currentMode === 'scientific') {
+                            standardKeyboard.style.display = 'none';
+                            scientificKeyboard.style.display = 'grid';
+                            historyContainer.style.display = 'none';
+                        } else if (appState.currentMode === 'history') {
+                            standardKeyboard.style.display = 'none';
+                            scientificKeyboard.style.display = 'none';
+                            historyContainer.style.display = 'block';
+                        }
+                    }
+                }
+
+                function updateHistory() {
+                    const historyContainer = document.getElementById('history-container');
+                    if (historyContainer) {
+                        historyContainer.innerHTML = '';
+                        appState.history.forEach((item, index) => {
+                            const historyItem = document.createElement('div');
+                            historyItem.className = 'history-item';
+                            historyItem.innerHTML = `
+                                <div class="history-expression">${item.expression}</div>
+                                <div class="history-result">${item.result}</div>
+                                <div class="history-time">${new Date(item.timestamp).toLocaleString()}</div>
+                            `;
+                            historyItem.addEventListener('click', () => {
+                                calculator.useHistoryItem(index);
+                                updateDisplay();
+                            });
+                            historyContainer.appendChild(historyItem);
+                        });
+                    }
+                }
+
+                // Initialisation de l'interface
+                updateUI();
+                updateDisplay();
             } catch (error) {
-                console.error('Erreur lors de l\'export CSV:', error);
+                console.error('Erreur lors de l\'initialisation de l\'application:', error);
             }
-        }
-
-        // Fonction pour réinitialiser les données de démonstration
-        function resetDemoData() {
-            localStorage.removeItem('debarrasAppState');
-            initializeDemoData();
-        }
-
-        // Charger l'état au démarrage
-        loadState();
+        });
 } catch (err) { console.error('Erreur bloc 2:', err); }
 
 // --- Bloc 3 (JS) ---
 try {
-// Fonctions de rendu UI
-        function renderDashboard() {
-            const dashboardSection = document.getElementById('dashboard');
-            if (!dashboardSection) return;
+// --- BLOC 3 : Rendu UI, Événements & Initialisation ---
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                // Références des éléments du DOM
+                const expressionEl = document.getElementById('expression');
+                const resultEl = document.getElementById('result');
+                const historyContainer = document.getElementById('history-container');
+                const standardKeypad = document.getElementById('standard-keypad');
+                const scientificKeypad = document.getElementById('scientific-keypad');
+                const tabStandard = document.getElementById('tab-standard');
+                const tabScientific = document.getElementById('tab-scientific');
+                const tabHistory = document.getElementById('tab-history');
+                const clearHistoryBtn = document.getElementById('clear-history-btn');
+                const vibrateToggle = document.getElementById('vibrate-toggle');
+                const soundToggle = document.getElementById('sound-toggle');
 
-            const activeProjects = appState.projects.filter(p => p.status === 'En cours').length;
-            const totalValue = appState.projects.reduce((sum, project) => sum + project.objects.reduce((objSum, obj) => objSum + obj.value, 0), 0);
-            const totalEarned = appState.projects.reduce((sum, project) => sum + (project.status === 'Terminé' ? project.prestation : 0), 0);
+                // Synchronisation des préférences avec l'interface
+                if (vibrateToggle) {
+                    vibrateToggle.checked = calculatorState.preferences.vibrate;
+                }
+                if (soundToggle) {
+                    soundToggle.checked = calculatorState.preferences.sound;
+                }
 
-            dashboardSection.innerHTML = `
-                <div class="kpi-container">
-                    <div class="kpi-card">
-                        <h3>Chantiers actifs</h3>
-                        <p>${activeProjects}</p>
-                    </div>
-                    <div class="kpi-card">
-                        <h3>Valeur estimée</h3>
-                        <p>${totalValue.toFixed(2)} €</p>
-                    </div>
-                    <div class="kpi-card">
-                        <h3>Total facturé</h3>
-                        <p>${totalEarned.toFixed(2)} €</p>
-                    </div>
-                </div>
-                <div class="filter-container">
-                    <button class="filter-btn active" data-filter="Tous">Tous</button>
-                    <button class="filter-btn" data-filter="En cours">En cours</button>
-                    <button class="filter-btn" data-filter="Terminés">Terminés</button>
-                </div>
-                <div class="visualization-container">
-                    <div class="visualization-bar" style="width: ${(totalEarned / (totalValue + totalEarned)) * 100}%"></div>
-                </div>
-            `;
-        }
+                // Fonction de mise à jour de l'affichage principal
+                function updateDisplay() {
+                    if (expressionEl) {
+                        expressionEl.textContent = calculatorState.expression || '0';
+                    }
+                    if (resultEl) {
+                        resultEl.textContent = calculatorState.result;
+                    }
+                }
 
-        function renderProjects(filter = 'Tous') {
-            const projectsSection = document.getElementById('projects');
-            if (!projectsSection) return;
+                // Fonction de rendu de l'historique
+                function renderHistory() {
+                    if (!historyContainer) return;
+                    
+                    historyContainer.innerHTML = '';
+                    
+                    if (calculatorState.history.length === 0) {
+                        const emptyMsg = document.createElement('div');
+                        emptyMsg.className = 'history-empty';
+                        emptyMsg.textContent = 'Aucun historique pour le moment';
+                        historyContainer.appendChild(emptyMsg);
+                        return;
+                    }
 
-            const filteredProjects = filter === 'Tous' ? appState.projects : appState.projects.filter(p => p.status === filter);
+                    calculatorState.history.forEach((item) => {
+                        const historyItemEl = document.createElement('div');
+                        historyItemEl.className = 'history-item';
+                        
+                        const exprDiv = document.createElement('div');
+                        exprDiv.className = 'history-expr';
+                        exprDiv.textContent = item.expression;
+                        
+                        const resDiv = document.createElement('div');
+                        resDiv.className = 'history-res';
+                        resDiv.textContent = '= ' + item.result;
 
-            projectsSection.innerHTML = `
-                <div class="search-container">
-                    <input type="text" id="project-search" placeholder="Rechercher un chantier...">
-                </div>
-                <div class="projects-list" id="projects-list">
-                    ${filteredProjects.map(project => `
-                        <div class="project-card" data-id="${project.id}">
-                            <h3>${project.client}</h3>
-                            <p>${project.address}</p>
-                            <p>Prestation: ${project.prestation} €</p>
-                            <p>Valeur estimée: ${project.objects.reduce((sum, obj) => sum + obj.value, 0).toFixed(2)} €</p>
-                            <p>Statut: ${project.status}</p>
-                            <div class="project-actions">
-                                <button class="toggle-status-btn" data-id="${project.id}">Changer statut</button>
-                                <button class="delete-project-btn" data-id="${project.id}">Supprimer</button>
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            `;
-        }
+                        historyItemEl.appendChild(exprDiv);
+                        historyItemEl.appendChild(resDiv);
 
-        function renderProjectDetail(projectId) {
-            const project = appState.projects.find(p => p.id === projectId);
-            if (!project) return;
-
-            const modalContent = document.getElementById('modal-content');
-            if (!modalContent) return;
-
-            modalContent.innerHTML = `
-                <h2>${project.client}</h2>
-                <p>${project.address}</p>
-                <p>Date: ${project.date}</p>
-                <p>Prestation: ${project.prestation} €</p>
-                <p>Statut: ${project.status}</p>
-                <p>Notes: ${project.notes}</p>
-
-                <h3>Objets récupérés</h3>
-                <div class="objects-list" id="objects-list">
-                    ${project.objects.map(obj => `
-                        <div class="object-item">
-                            <p>${obj.name} - ${obj.category} - ${obj.value} €</p>
-                            <button class="delete-object-btn" data-project-id="${project.id}" data-object-id="${obj.id}">Supprimer</button>
-                        </div>
-                    `).join('')}
-                </div>
-
-                <h3>Ajouter un objet</h3>
-                <form id="add-object-form" data-project-id="${project.id}">
-                    <input type="text" id="object-name" placeholder="Nom de l'objet" required>
-                    <input type="text" id="object-category" placeholder="Catégorie" required>
-                    <input type="number" id="object-value" placeholder="Valeur estimée" required>
-                    <button type="submit">Ajouter</button>
-                </form>
-            `;
-        }
-
-        function renderAddProjectForm() {
-            const addProjectSection = document.getElementById('add-project');
-            if (!addProjectSection) return;
-
-            addProjectSection.innerHTML = `
-                <form id="project-form">
-                    <input type="text" id="client" placeholder="Nom du client" required>
-                    <input type="text" id="address" placeholder="Adresse" required>
-                    <input type="date" id="date" required>
-                    <input type="number" id="prestation" placeholder="Montant de prestation" required>
-                    <input type="number" id="estimation" placeholder="Estimation des objets valorisables" required>
-                    <select id="status">
-                        <option value="En cours">En cours</option>
-                        <option value="Terminé">Terminé</option>
-                    </select>
-                    <textarea id="notes" placeholder="Notes"></textarea>
-                    <button type="submit">Enregistrer</button>
-                </form>
-            `;
-        }
-
-        function renderExportSection() {
-            const exportSection = document.getElementById('export');
-            if (!exportSection) return;
-
-            exportSection.innerHTML = `
-                <div class="export-actions">
-                    <button id="reset-data">Réinitialiser les données</button>
-                    <button id="export-json">Exporter en JSON</button>
-                    <button id="export-csv">Exporter en CSV</button>
-                </div>
-            `;
-        }
-
-        // Fonctions d'événements
-        function setupEventListeners() {
-            // Navigation basse
-            const navButtons = document.querySelectorAll('.nav-btn');
-            navButtons.forEach(button => {
-                if (button) {
-                    button.addEventListener('click', (e) => {
-                        const target = e.target.dataset.target;
-                        document.querySelectorAll('.section').forEach(section => {
-                            section.style.display = 'none';
+                        // Clic pour réutiliser le calcul ou le résultat
+                        historyItemEl.addEventListener('click', () => {
+                            triggerHaptic();
+                            playSound();
+                            calculatorState.expression = item.result.toString();
+                            calculatorState.result = '0';
+                            calculatorState.currentMode = 'standard';
+                            updateUI();
+                            updateDisplay();
                         });
-                        document.getElementById(target).style.display = 'block';
-                        navButtons.forEach(btn => btn.classList.remove('active'));
-                        e.target.classList.add('active');
+
+                        historyContainer.appendChild(historyItemEl);
                     });
                 }
-            });
 
-            // Filtres du tableau de bord
-            const filterButtons = document.querySelectorAll('.filter-btn');
-            filterButtons.forEach(button => {
-                if (button) {
-                    button.addEventListener('click', (e) => {
-                        filterButtons.forEach(btn => btn.classList.remove('active'));
-                        e.target.classList.add('active');
-                        renderDashboard();
-                    });
-                }
-            });
+                // Mise à jour de l'interface selon les onglets et les modes
+                function updateUI() {
+                    // Gestion des onglets actifs
+                    if (tabStandard && tabScientific && tabHistory) {
+                        tabStandard.classList.remove('active');
+                        tabScientific.classList.remove('active');
+                        tabHistory.classList.remove('active');
 
-            // Recherche de chantiers
-            const searchInput = document.getElementById('project-search');
-            if (searchInput) {
-                searchInput.addEventListener('input', (e) => {
-                    const searchTerm = e.target.value.toLowerCase();
-                    const projects = document.querySelectorAll('.project-card');
-                    projects.forEach(project => {
-                        const client = project.querySelector('h3').textContent.toLowerCase();
-                        const address = project.querySelector('p:nth-child(2)').textContent.toLowerCase();
-                        if (client.includes(searchTerm) || address.includes(searchTerm)) {
-                            project.style.display = 'block';
-                        } else {
-                            project.style.display = 'none';
+                        if (calculatorState.currentMode === 'standard') {
+                            tabStandard.classList.add('active');
+                            if (standardKeypad) standardKeypad.style.display = 'grid';
+                            if (scientificKeypad) scientificKeypad.style.display = 'none';
+                            if (historyContainer) historyContainer.style.display = 'none';
+                        } else if (calculatorState.currentMode === 'scientific') {
+                            tabScientific.classList.add('active');
+                            if (standardKeypad) standardKeypad.style.display = 'grid';
+                            if (scientificKeypad) scientificKeypad.style.display = 'grid';
+                            if (historyContainer) historyContainer.style.display = 'none';
+                        } else if (calculatorState.currentMode === 'history') {
+                            tabHistory.classList.add('active');
+                            if (standardKeypad) standardKeypad.style.display = 'none';
+                            if (scientificKeypad) scientificKeypad.style.display = 'none';
+                            if (historyContainer) historyContainer.style.display = 'block';
+                            renderHistory();
                         }
+                    }
+                }
+
+                // Gestion des clics sur les onglets
+                if (tabStandard) {
+                    tabStandard.addEventListener('click', () => {
+                        triggerHaptic();
+                        playSound();
+                        calculatorState.currentMode = 'standard';
+                        updateUI();
+                    });
+                }
+
+                if (tabScientific) {
+                    tabScientific.addEventListener('click', () => {
+                        triggerHaptic();
+                        playSound();
+                        calculatorState.currentMode = 'scientific';
+                        updateUI();
+                    });
+                }
+
+                if (tabHistory) {
+                    tabHistory.addEventListener('click', () => {
+                        triggerHaptic();
+                        playSound();
+                        calculatorState.currentMode = 'history';
+                        updateUI();
+                    });
+                }
+
+                // Gestion du bouton effacer l'historique
+                if (clearHistoryBtn) {
+                    clearHistoryBtn.addEventListener('click', () => {
+                        triggerHaptic();
+                        playSound();
+                        calculatorState.history = [];
+                        saveHistory();
+                        renderHistory();
+                    });
+                }
+
+                // Gestion des préférences de paramètres
+                if (vibrateToggle) {
+                    vibrateToggle.addEventListener('change', (e) => {
+                        calculatorState.preferences.vibrate = e.target.checked;
+                        savePreferences();
+                    });
+                }
+
+                if (soundToggle) {
+                    soundToggle.addEventListener('change', (e) => {
+                        calculatorState.preferences.sound = e.target.checked;
+                        savePreferences();
+                    });
+                }
+
+                // Branchement global des touches du clavier (standard et scientifique)
+                const allKeys = document.querySelectorAll('.key, .scientific-key');
+                allKeys.forEach((keyEl) => {
+                    keyEl.addEventListener('click', () => {
+                        triggerHaptic();
+                        playSound();
+                        
+                        const keyValue = keyEl.textContent.trim();
+                        handleKeyInput(keyValue);
+                        updateDisplay();
                     });
                 });
-            }
 
-            // Clic sur une carte de chantier
-            const projectsList = document.getElementById('projects-list');
-            if (projectsList) {
-                projectsList.addEventListener('click', (e) => {
-                    const projectCard = e.target.closest('.project-card');
-                    if (projectCard) {
-                        const projectId = projectCard.dataset.id;
-                        renderProjectDetail(projectId);
-                        document.getElementById('project-modal').style.display = 'block';
+                // Fonction de traitement centralisé des entrées claviers et tactiles
+                function handleKeyInput(val) {
+                    if (val === 'AC') {
+                        calculatorState.expression = '';
+                        calculatorState.result = '0';
+                    } else if (val === 'DEL' || val === '⌫') {
+                        if (calculatorState.expression.length > 0) {
+                            calculatorState.expression = calculatorState.expression.slice(0, -1);
+                        }
+                    } else if (val === '=') {
+                        if (calculatorState.expression.trim() === '') return;
+                        
+                        const calculatedResult = evaluateExpression(calculatorState.expression);
+                        calculatorState.result = calculatedResult;
+
+                        // Ajout à l'historique si le calcul est valide et non une erreur
+                        if (calculatedResult !== 'Erreur' && calculatedResult !== 'Infini') {
+                            calculatorState.history.unshift({
+                                expression: calculatorState.expression,
+                                result: calculatedResult,
+                                timestamp: Date.now()
+                            });
+                            // Limiter l'historique à 50 éléments
+                            if (calculatorState.history.length > 50) {
+                                calculatorState.history.pop();
+                            }
+                            saveHistory();
+                        }
+                    } else if (val === 'x²') {
+                        calculatorState.expression += '²';
+                    } else if (val === '√x') {
+                        calculatorState.expression += '√(';
+                    } else if (val === '±') {
+                        if (calculatorState.expression.length > 0) {
+                            calculatorState.expression = '-' + calculatorState.expression;
+                        }
+                    } else {
+                        // Empêcher d'entrer des caractères aberrants ou gérer proprement
+                        calculatorState.expression += val;
+                    }
+
+                    // Évaluation en temps réel du résultat intermédiaire si l'expression n'est pas vide
+                    if (calculatorState.expression.trim() !== '') {
+                        try {
+                            const interim = evaluateExpression(calculatorState.expression);
+                            if (interim !== 'Erreur' && interim !== 'Infini') {
+                                calculatorState.result = interim;
+                            }
+                        } catch (e) {
+                            // Ignorer les erreurs d'évaluation en temps réel pour l'intermédiaire incomplet
+                        }
+                    } else {
+                        calculatorState.result = '0';
+                    }
+                }
+
+                // Support du clavier physique pour une utilisation sur bureau ou tablette connectée
+                window.addEventListener('keydown', (e) => {
+                    try {
+                        let key = e.key;
+                        
+                        if (key >= '0' && key <= '9' || key === '.' || key === '+' || key === '-' || key === '*' || key === '/' || key === '(' || key === ')') {
+                            e.preventDefault();
+                            triggerHaptic();
+                            playSound();
+                            handleKeyInput(key);
+                            updateDisplay();
+                        } else if (key === 'Enter' || key === '=') {
+                            e.preventDefault();
+                            triggerHaptic();
+                            playSound();
+                            handleKeyInput('=');
+                            updateDisplay();
+                        } else if (key === 'Backspace') {
+                            e.preventDefault();
+                            triggerHaptic();
+                            playSound();
+                            handleKeyInput('DEL');
+                            updateDisplay();
+                        } else if (key === 'Escape') {
+                            e.preventDefault();
+                            triggerHaptic();
+                            playSound();
+                            handleKeyInput('AC');
+                            updateDisplay();
+                        }
+                    } catch (err) {
+                        console.error('Erreur lors de la gestion du clavier physique:', err);
                     }
                 });
+
+                // Initialisation finale de l'interface au démarrage
+                updateUI();
+                updateDisplay();
+
+            } catch (error) {
+                console.error('Erreur critique lors de l\'initialisation de l\'interface UI:', error);
             }
-
-            // Changement de statut
-            const toggleStatusButtons = document.querySelectorAll('.toggle-status-btn');
-            toggleStatusButtons.forEach(button => {
-                if (button) {
-                    button.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        const projectId = e.target.dataset.id;
-                        toggleProjectStatus(projectId);
-                        renderProjects();
-                        renderDashboard();
-                    });
-                }
-            });
-
-            // Suppression de chantier
-            const deleteProjectButtons = document.querySelectorAll('.delete-project-btn');
-            deleteProjectButtons.forEach(button => {
-                if (button) {
-                    button.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        const projectId = e.target.dataset.id;
-                        document.getElementById('confirmation-modal').style.display = 'block';
-                        document.getElementById('confirm-action').dataset.action = 'delete-project';
-                        document.getElementById('confirm-action').dataset.id = projectId;
-                    });
-                }
-            });
-
-            // Fermeture de modale
-            const closeButtons = document.querySelectorAll('.close-btn');
-            closeButtons.forEach(button => {
-                if (button) {
-                    button.addEventListener('click', () => {
-                        document.querySelectorAll('.modal').forEach(modal => {
-                            modal.style.display = 'none';
-                        });
-                    });
-                }
-            });
-
-            // Confirmation d'action
-            const confirmActionButton = document.getElementById('confirm-action');
-            if (confirmActionButton) {
-                confirmActionButton.addEventListener('click', () => {
-                    const action = confirmActionButton.dataset.action;
-                    const id = confirmActionButton.dataset.id;
-
-                    if (action === 'delete-project') {
-                        deleteProject(id);
-                        renderProjects();
-                        renderDashboard();
-                    }
-
-                    document.getElementById('confirmation-modal').style.display = 'none';
-                });
-            }
-
-            // Annulation de confirmation
-            const cancelConfirmationButton = document.getElementById('cancel-confirmation');
-            if (cancelConfirmationButton) {
-                cancelConfirmationButton.addEventListener('click', () => {
-                    document.getElementById('confirmation-modal').style.display = 'none';
-                });
-            }
-
-            // Ajout d'objet
-            const addObjectForms = document.querySelectorAll('#add-object-form');
-            addObjectForms.forEach(form => {
-                if (form) {
-                    form.addEventListener('submit', (e) => {
-                        e.preventDefault();
-                        const projectId = e.target.dataset.projectId;
-                        const name = document.getElementById('object-name').value;
-                        const category = document.getElementById('object-category').value;
-                        const value = parseFloat(document.getElementById('object-value').value);
-
-                        addObject(projectId, name, category, value);
-                        renderProjectDetail(projectId);
-                        renderProjects();
-                        renderDashboard();
-                        e.target.reset();
-                    });
-                }
-            });
-
-            // Suppression d'objet
-            const deleteObjectButtons = document.querySelectorAll('.delete-object-btn');
-            deleteObjectButtons.forEach(button => {
-                if (button) {
-                    button.addEventListener('click', (e) => {
-                        const projectId = e.target.dataset.projectId;
-                        const objectId = e.target.dataset.objectId;
-                        deleteObject(projectId, objectId);
-                        renderProjectDetail(projectId);
-                        renderProjects();
-                        renderDashboard();
-                    });
-                }
-            });
-
-            // Ajout de chantier
-            const projectForm = document.getElementById('project-form');
-            if (projectForm) {
-                projectForm.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    const client = document.getElementById('client').value;
-                    const address = document.getElementById('address').value;
-                    const date = document.getElementById('date').value;
-                    const prestation = parseFloat(document.getElementById('prestation').value);
-                    const estimation = parseFloat(document.getElementById('estimation').value);
-                    const status = document.getElementById('status').value;
-                    const notes = document.getElementById('notes').value;
-
-                    addProject(client, address, date, prestation, estimation, status, notes);
-                    renderProjects();
-                    renderDashboard();
-                    e.target.reset();
-
-                    // Basculer vers l'onglet Chantiers
-                    document.querySelectorAll('.section').forEach(section => {
-                        section.style.display = 'none';
-                    });
-                    document.getElementById('projects').style.display = 'block';
-                    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-                    document.querySelector('.nav-btn[data-target="projects"]').classList.add('active');
-                });
-            }
-
-            // Réinitialisation des données
-            const resetDataButton = document.getElementById('reset-data');
-            if (resetDataButton) {
-                resetDataButton.addEventListener('click', () => {
-                    resetDemoData();
-                    renderDashboard();
-                    renderProjects();
-                    renderAddProjectForm();
-                });
-            }
-
-            // Export JSON
-            const exportJsonButton = document.getElementById('export-json');
-            if (exportJsonButton) {
-                exportJsonButton.addEventListener('click', () => {
-                    exportToJSON();
-                });
-            }
-
-            // Export CSV
-            const exportCsvButton = document.getElementById('export-csv');
-            if (exportCsvButton) {
-                exportCsvButton.addEventListener('click', () => {
-                    exportToCSV();
-                });
-            }
-        }
-
-        // Initialisation
-        function init() {
-            // Rendre toutes les sections
-            renderDashboard();
-            renderProjects();
-            renderAddProjectForm();
-            renderExportSection();
-
-            // Configurer les écouteurs d'événements
-            setupEventListeners();
-
-            // Afficher la section Tableau par défaut
-            document.getElementById('dashboard').style.display = 'block';
-            document.querySelector('.nav-btn[data-target="dashboard"]').classList.add('active');
-        }
-
-        // Démarrer l'application
-        document.addEventListener('DOMContentLoaded', init);
+        });
 } catch (err) { console.error('Erreur bloc 3:', err); }
-
-// --- Bloc 4 (JS) ---
-try {
-// État de l'application
-        let appState = {
-            projects: [],
-            charts: {}
-        };
-
-        // Fonction pour ajouter un projet
-        function addProject(client, address, date, prestation, estimation, status, notes) {
-            const project = {
-                client,
-                address,
-                date,
-                prestation,
-                estimation,
-                status,
-                notes
-            };
-            appState.projects.push(project);
-        }
-
-        // Fonction pour réinitialiser les données de démonstration
-        function resetDemoData() {
-            appState.projects = [
-                { client: 'Client A', address: '123 Rue A', date: '2023-01-01', prestation: 1000, estimation: 1200, status: 'En cours', notes: 'Notes A' },
-                { client: 'Client B', address: '456 Rue B', date: '2023-02-01', prestation: 1500, estimation: 1800, status: 'Terminé', notes: 'Notes B' },
-                { client: 'Client C', address: '789 Rue C', date: '2023-03-01', prestation: 2000, estimation: 2400, status: 'Annulé', notes: 'Notes C' }
-            ];
-        }
-
-        // Fonction pour exporter en JSON
-        function exportToJSON() {
-            const dataStr = JSON.stringify(appState.projects, null, 2);
-            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
-            const exportFileDefaultName = 'projects.json';
-            const linkElement = document.createElement('a');
-            linkElement.setAttribute('href', dataUri);
-            linkElement.setAttribute('download', exportFileDefaultName);
-            linkElement.click();
-        }
-
-        // Fonction pour exporter en CSV
-        function exportToCSV() {
-            let csvContent = "data:text/csv;charset=utf-8,";
-            csvContent += "Client,Adresse,Date,Prestation,Estimation,Statut,Notes\n";
-            appState.projects.forEach(project => {
-                const row = Object.values(project).join(",");
-                csvContent += row + "\n";
-            });
-            const encodedUri = encodeURI(csvContent);
-            const linkElement = document.createElement('a');
-            linkElement.setAttribute('href', encodedUri);
-            linkElement.setAttribute('download', 'projects.csv');
-            linkElement.click();
-        }
-
-        // Fonction pour rendre le tableau de bord
-        function renderDashboard() {
-            const statusCounts = {
-                'En cours': 0,
-                'Terminé': 0,
-                'Annulé': 0
-            };
-
-            const prestationData = {
-                labels: [],
-                data: []
-            };
-
-            appState.projects.forEach(project => {
-                statusCounts[project.status]++;
-                prestationData.labels.push(project.client);
-                prestationData.data.push(project.prestation);
-            });
-
-            // Détruire les anciens graphiques s'ils existent
-            if (appState.charts.statusChart) {
-                appState.charts.statusChart.destroy();
-            }
-            if (appState.charts.prestationChart) {
-                appState.charts.prestationChart.destroy();
-            }
-
-            // Créer le graphique de statut
-            const statusCtx = document.getElementById('statusChart').getContext('2d');
-            appState.charts.statusChart = new Chart(statusCtx, {
-                type: 'pie',
-                data: {
-                    labels: Object.keys(statusCounts),
-                    datasets: [{
-                        data: Object.values(statusCounts),
-                        backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
-                    }]
-                }
-            });
-
-            // Créer le graphique de prestation
-            const prestationCtx = document.getElementById('prestationChart').getContext('2d');
-            appState.charts.prestationChart = new Chart(prestationCtx, {
-                type: 'bar',
-                data: {
-                    labels: prestationData.labels,
-                    datasets: [{
-                        label: 'Prestation',
-                        data: prestationData.data,
-                        backgroundColor: '#36A2EB'
-                    }]
-                }
-            });
-        }
-
-        // Fonction pour rendre les projets
-        function renderProjects() {
-            const tableBody = document.querySelector('#projects-table tbody');
-            tableBody.innerHTML = '';
-            appState.projects.forEach(project => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>${project.client}</td>
-                    <td>${project.address}</td>
-                    <td>${project.date}</td>
-                    <td>${project.prestation}</td>
-                    <td>${project.estimation}</td>
-                    <td>${project.status}</td>
-                    <td>${project.notes}</td>
-                `;
-                tableBody.appendChild(row);
-            });
-        }
-
-        // Fonction pour rendre le formulaire d'ajout de projet
-        function renderAddProjectForm() {
-            document.getElementById('add-project-form').reset();
-        }
-
-        // Fonction pour rendre la section d'export
-        function renderExportSection() {
-            // Pas besoin de rendre quoi que ce soit ici, mais la fonction est nécessaire pour l'initialisation
-        }
-
-        // Fonction pour configurer les écouteurs d'événements
-        function setupEventListeners() {
-            // Navigation
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const target = e.target.getAttribute('data-target');
-                    document.querySelectorAll('.section').forEach(section => {
-                        section.style.display = 'none';
-                    });
-                    document.getElementById(target).style.display = 'block';
-                    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-                    e.target.classList.add('active');
-                });
-            });
-
-            // Formulaire d'ajout de projet
-            const addProjectForm = document.getElementById('add-project-form');
-            if (addProjectForm) {
-                addProjectForm.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    const client = document.getElementById('client').value;
-                    const address = document.getElementById('address').value;
-                    const date = document.getElementById('date').value;
-                    const prestation = parseFloat(document.getElementById('prestation').value);
-                    const estimation = parseFloat(document.getElementById('estimation').value);
-                    const status = document.getElementById('status').value;
-                    const notes = document.getElementById('notes').value;
-
-                    addProject(client, address, date, prestation, estimation, status, notes);
-                    renderProjects();
-                    renderDashboard();
-                    e.target.reset();
-
-                    // Basculer vers l'onglet Chantiers
-                    document.querySelectorAll('.section').forEach(section => {
-                        section.style.display = 'none';
-                    });
-                    document.getElementById('projects').style.display = 'block';
-                    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-                    document.querySelector('.nav-btn[data-target="projects"]').classList.add('active');
-                });
-            }
-
-            // Réinitialisation des données
-            const resetDataButton = document.getElementById('reset-data');
-            if (resetDataButton) {
-                resetDataButton.addEventListener('click', () => {
-                    resetDemoData();
-                    renderDashboard();
-                    renderProjects();
-                    renderAddProjectForm();
-                });
-            }
-
-            // Export JSON
-            const exportJsonButton = document.getElementById('export-json');
-            if (exportJsonButton) {
-                exportJsonButton.addEventListener('click', () => {
-                    exportToJSON();
-                });
-            }
-
-            // Export CSV
-            const exportCsvButton = document.getElementById('export-csv');
-            if (exportCsvButton) {
-                exportCsvButton.addEventListener('click', () => {
-                    exportToCSV();
-                });
-            }
-        }
-
-        // Initialisation
-        function init() {
-            // Rendre toutes les sections
-            renderDashboard();
-            renderProjects();
-            renderAddProjectForm();
-            renderExportSection();
-
-            // Configurer les écouteurs d'événements
-            setupEventListeners();
-
-            // Afficher la section Tableau par défaut
-            document.getElementById('dashboard').style.display = 'block';
-            document.querySelector('.nav-btn[data-target="dashboard"]').classList.add('active');
-        }
-
-        // Démarrer l'application
-        document.addEventListener('DOMContentLoaded', init);
-} catch (err) { console.error('Erreur bloc 4:', err); }
   </script>
 </body>
 </html>
