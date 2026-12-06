@@ -1,1 +1,1019 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier Débarras &amp; Estimation</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+/* --- Bloc 1 (CSS) --- */
+/* ----- Reset & variables ----- */
+        *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+        :root {
+            --bg:#121212; --surface:#1e1e1e; --primary:#0d6efd;
+            --text:#e0e0e0; --muted:#777; --danger:#dc3545;
+            --radius:8px;
+        }
 
+        /* ----- Base styles ----- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 1rem;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        /* ----- Layout ----- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* ----- Dashboard ----- */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-card {
+            background-color: var(--surface);
+            border-radius: var(--radius);
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .dashboard-card h3 {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-card p {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* ----- Filters ----- */
+        .filters {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            background-color: var(--surface);
+            color: var(--text);
+            border: none;
+            border-radius: var(--radius);
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary);
+        }
+
+        /* ----- Project Cards ----- */
+        .projects {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .project-card {
+            background-color: var(--surface);
+            border-radius: var(--radius);
+            padding: 1rem;
+            position: relative;
+        }
+
+        .project-card h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .project-card p {
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .project-card .status {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background-color: var(--primary);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius);
+            font-size: 0.8rem;
+        }
+
+        .project-card .status.completed {
+            background-color: #28a745;
+        }
+
+        .project-card .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn.delete {
+            background-color: var(--danger);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        /* ----- Modal ----- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: var(--surface);
+            margin: 2rem auto;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* ----- Form ----- */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--bg);
+            border: 1px solid var(--muted);
+            border-radius: var(--radius);
+            color: var(--text);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* ----- Object List ----- */
+        .object-list {
+            margin-top: 1.5rem;
+        }
+
+        .object-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--muted);
+        }
+
+        .object-item:last-child {
+            border-bottom: none;
+        }
+
+        .object-item .name {
+            flex-grow: 1;
+            margin-right: 1rem;
+        }
+
+        .object-item .category {
+            color: var(--muted);
+            margin-right: 1rem;
+        }
+
+        .object-item .value {
+            font-weight: bold;
+        }
+
+        /* ----- Add Object Form ----- */
+        .add-object-form {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--muted);
+        }
+
+        /* ----- Utility Classes ----- */
+        .text-danger {
+            color: var(--danger);
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-3 {
+            margin-bottom: 1rem;
+        }
+
+        .d-flex {
+            display: flex;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .align-center {
+            align-items: center;
+        }
+
+        /* ----- Responsive ----- */
+        @media (min-width: 768px) {
+            .projects {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 992px) {
+            .projects {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+  </style>
+</head>
+<body>
+<!-- ========== BLOC 1 ========== -->
+<title>Atelier Débarras & Estimation</title>
+    
+
+
+    <div class="container">
+        <!-- Dashboard -->
+        <div class="dashboard">
+            <div class="dashboard-card">
+                <h3>Chantiers actifs</h3>
+                <p id="active-projects-count">0</p>
+            </div>
+            <div class="dashboard-card">
+                <h3>Valeur estimée</h3>
+                <p id="estimated-value">0 €</p>
+            </div>
+            <div class="dashboard-card">
+                <h3>Total facturé net</h3>
+                <p id="net-income">0 €</p>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">Tous</button>
+            <button class="filter-btn" data-filter="active">En cours</button>
+            <button class="filter-btn" data-filter="completed">Terminés</button>
+            <button class="btn" id="add-project-btn">Ajouter un chantier</button>
+        </div>
+
+        <!-- Projects List -->
+        <div class="projects" id="projects-list">
+            <!-- Project cards will be dynamically added here -->
+        </div>
+
+        <!-- Add/Edit Project Modal -->
+        <div class="modal" id="project-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Ajouter un chantier</h2>
+                    <button class="close-btn" id="close-modal-btn">&times;</button>
+                </div>
+                <form id="project-form">
+                    <input type="hidden" id="project-id" value="">
+                    <div class="form-group">
+                        <label for="client-name">Nom du client</label>
+                        <input type="text" id="client-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Adresse</label>
+                        <input type="text" id="address" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="date">Date prévue</label>
+                        <input type="date" id="date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prestation-amount">Montant de prestation (€)</label>
+                        <input type="number" id="prestation-amount" class="form-control" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="estimated-value">Estimation des objets valorisables (€)</label>
+                        <input type="number" id="estimated-value" class="form-control" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Statut</label>
+                        <select id="status" class="form-control" required>
+                            <option value="active">En cours</option>
+                            <option value="completed">Terminé</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">Notes</label>
+                        <textarea id="notes" class="form-control" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn">Enregistrer</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Project Details Modal -->
+        <div class="modal" id="project-details-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Détails du chantier</h2>
+                    <button class="close-btn" id="close-details-modal-btn">&times;</button>
+                </div>
+                <div class="project-details">
+                    <h3 id="details-client-name"></h3>
+                    <p id="details-address"></p>
+                    <p id="details-date"></p>
+                    <p>Montant de prestation: <span id="details-prestation-amount"></span> €</p>
+                    <p>Estimation des objets valorisables: <span id="details-estimated-value"></span> €</p>
+                    <p>Statut: <span id="details-status"></span></p>
+                    <p>Notes: <span id="details-notes"></span></p>
+
+                    <h4 class="mb-2">Objets récupérés</h4>
+                    <div class="object-list" id="object-list">
+                        <!-- Objects will be dynamically added here -->
+                    </div>
+
+                    <form class="add-object-form" id="add-object-form">
+                        <h4 class="mb-2">Ajouter un objet</h4>
+                        <div class="form-group">
+                            <label for="object-name">Nom</label>
+                            <input type="text" id="object-name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="object-category">Catégorie</label>
+                            <input type="text" id="object-category" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="object-value">Valeur estimée (€)</label>
+                            <input type="number" id="object-value" class="form-control" min="0" step="0.01" required>
+                        </div>
+                        <button type="submit" class="btn">Ajouter</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmation Modal -->
+        <div class="modal" id="confirmation-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Confirmation</h2>
+                    <button class="close-btn" id="close-confirmation-modal-btn">&times;</button>
+                </div>
+                <p id="confirmation-message">Êtes-vous sûr de vouloir supprimer ce chantier?</p>
+                <div class="d-flex justify-between mt-3">
+                    <button class="btn" id="cancel-btn">Annuler</button>
+                    <button class="btn delete" id="confirm-btn">Supprimer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div class="modal" id="settings-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Paramètres</h2>
+                    <button class="close-btn" id="close-settings-modal-btn">&times;</button>
+                </div>
+                <div class="d-flex justify-between mb-3">
+                    <button class="btn" id="reset-data-btn">Réinitialiser les données</button>
+                    <button class="btn" id="export-json-btn">Exporter en JSON</button>
+                    <button class="btn" id="export-csv-btn">Exporter en CSV</button>
+                </div>
+                <div id="export-output" class="form-control" style="height: 200px; overflow-y: auto;"></div>
+            </div>
+        </div>
+
+        <!-- Floating Action Buttons -->
+        <div class="fab-container">
+            <button class="fab" id="settings-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="1"></circle>
+                    <circle cx="19" cy="12" r="1"></circle>
+                    <circle cx="5" cy="12" r="1"></circle>
+                </svg>
+            </button>
+        </div>
+    </div>
+  <script>
+// --- Bloc 2 (JS) ---
+try {
+// État global de l'application
+    const appState = {
+        chantiers: [],
+        filtre: 'Tous',
+        chantierEnCours: null,
+        objetEnCours: null
+    };
+
+    // Fonctions de persistance avec localStorage
+    function sauvegarderEtat() {
+        try {
+            localStorage.setItem('appState', JSON.stringify(appState));
+        } catch (error) {
+            console.error('Erreur de sauvegarde:', error);
+            alert('Erreur de sauvegarde des données. Veuillez réessayer.');
+        }
+    }
+
+    function chargerEtat() {
+        try {
+            const savedState = localStorage.getItem('appState');
+            if (savedState) {
+                Object.assign(appState, JSON.parse(savedState));
+            } else {
+                chargerDonneesDemo();
+            }
+        } catch (error) {
+            console.error('Erreur de chargement:', error);
+            alert('Erreur de chargement des données. Réinitialisation...');
+            chargerDonneesDemo();
+        }
+    }
+
+    // Jeu de données de démonstration réaliste
+    function chargerDonneesDemo() {
+        appState.chantiers = [
+            {
+                id: 'demo1',
+                client: 'M. Dupont',
+                adresse: '123 Rue de la République, 75001 Paris',
+                date: '2023-11-15',
+                prestation: 250,
+                estimation: 350,
+                statut: 'En cours',
+                notes: 'Chantier prioritaire',
+                objets: [
+                    { id: 'obj1', nom: 'Table en chêne', categorie: 'Meubles', valeur: 120 },
+                    { id: 'obj2', nom: 'Lampe vintage', categorie: 'Décoration', valeur: 80 }
+                ]
+            },
+            {
+                id: 'demo2',
+                client: 'Mme Martin',
+                adresse: '456 Avenue des Champs, 69002 Lyon',
+                date: '2023-11-20',
+                prestation: 300,
+                estimation: 450,
+                statut: 'Terminé',
+                notes: 'Chantier terminé avec succès',
+                objets: [
+                    { id: 'obj3', nom: 'Étagère en bois', categorie: 'Meubles', valeur: 150 },
+                    { id: 'obj4', nom: 'Chaise en fer forgé', categorie: 'Meubles', valeur: 100 }
+                ]
+            }
+        ];
+        sauvegarderEtat();
+    }
+
+    // Fonctions de logique métier
+    function calculerTotaux() {
+        let actifs = 0;
+        let valeurObjets = 0;
+        let totalFacture = 0;
+
+        appState.chantiers.forEach(chantier => {
+            if (chantier.statut === 'En cours') actifs++;
+
+            const valeurChantier = chantier.objets.reduce((total, objet) => total + objet.valeur, 0);
+            valeurObjets += valeurChantier;
+
+            if (chantier.statut === 'Terminé') {
+                totalFacture += (chantier.prestation - valeurChantier);
+            }
+        });
+
+        return { actifs, valeurObjets, totalFacture };
+    }
+
+    function ajouterChantier(chantier) {
+        try {
+            chantier.id = Date.now().toString();
+            chantier.objets = [];
+            appState.chantiers.push(chantier);
+            sauvegarderEtat();
+            return true;
+        } catch (error) {
+            console.error('Erreur lors de l\'ajout du chantier:', error);
+            return false;
+        }
+    }
+
+    function modifierChantier(id, updatedData) {
+        try {
+            const index = appState.chantiers.findIndex(c => c.id === id);
+            if (index !== -1) {
+                appState.chantiers[index] = { ...appState.chantiers[index], ...updatedData };
+                sauvegarderEtat();
+                return true;
+            }
+            return false;
+        } catch (error) {
+            console.error('Erreur lors de la modification du chantier:', error);
+            return false;
+        }
+    }
+
+    function supprimerChantier(id) {
+        try {
+            appState.chantiers = appState.chantiers.filter(c => c.id !== id);
+            sauvegarderEtat();
+            return true;
+        } catch (error) {
+            console.error('Erreur lors de la suppression du chantier:', error);
+            return false;
+        }
+    }
+
+    function ajouterObjet(chantierId, objet) {
+        try {
+            const chantier = appState.chantiers.find(c => c.id === chantierId);
+            if (chantier) {
+                objet.id = Date.now().toString();
+                chantier.objets.push(objet);
+                sauvegarderEtat();
+                return true;
+            }
+            return false;
+        } catch (error) {
+            console.error('Erreur lors de l\'ajout de l\'objet:', error);
+            return false;
+        }
+    }
+
+    function supprimerObjet(chantierId, objetId) {
+        try {
+            const chantier = appState.chantiers.find(c => c.id === chantierId);
+            if (chantier) {
+                chantier.objets = chantier.objets.filter(o => o.id !== objetId);
+                sauvegarderEtat();
+                return true;
+            }
+            return false;
+        } catch (error) {
+            console.error('Erreur lors de la suppression de l\'objet:', error);
+            return false;
+        }
+    }
+
+    // Fonctions d'export
+    function exporterJSON() {
+        try {
+            const dataStr = JSON.stringify(appState.chantiers, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'chantiers.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Erreur lors de l\'export JSON:', error);
+            alert('Erreur lors de l\'export JSON. Veuillez réessayer.');
+        }
+    }
+
+    function exporterCSV() {
+        try {
+            let csvContent = 'ID,Client,Adresse,Date,Prestation,Estimation,Statut,Notes,Objets\n';
+
+            appState.chantiers.forEach(chantier => {
+                const objetsStr = chantier.objets.map(o =>
+                    `${o.nom} (${o.categorie}, ${o.valeur}€)`
+                ).join(' | ');
+
+                const row = [
+                    chantier.id,
+                    chantier.client,
+                    chantier.adresse,
+                    chantier.date,
+                    chantier.prestation,
+                    chantier.estimation,
+                    chantier.statut,
+                    chantier.notes.replace(/"/g, '""'),
+                    objetsStr.replace(/"/g, '""')
+                ].map(field => `"${field}"`).join(',');
+
+                csvContent += row + '\n';
+            });
+
+            const dataBlob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(dataBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'chantiers.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Erreur lors de l\'export CSV:', error);
+            alert('Erreur lors de l\'export CSV. Veuillez réessayer.');
+        }
+    }
+
+    // Initialisation
+    document.addEventListener('DOMContentLoaded', chargerEtat);
+} catch (err) { console.error('Erreur bloc 2:', err); }
+
+// --- Bloc 3 (JS) ---
+try {
+// ==========================================
+        // PARTIE 3/3 : RENDU UI, ÉVÉNEMENTS & INITIALISATION
+        // ==========================================
+
+        let chantierActifId = null;
+
+        // --- Fonctions de Rendu UI ---
+
+        function renduUI() {
+            try {
+                mettreAJourDashboard();
+                rendreListeChantiers();
+                if (chantierActifId) {
+                    mettreAJourModaleDetail(chantierActifId);
+                }
+            } catch (error) {
+                console.error("Erreur lors du rendu UI:", error);
+            }
+        }
+
+        function mettreAJourDashboard() {
+            try {
+                const stats = calculerStats();
+                const elActifs = document.getElementById('stat-actifs');
+                const elValeur = document.getElementById('stat-valeur');
+                const elNet = document.getElementById('stat-net');
+
+                if (elActifs) elActifs.textContent = stats.actifs;
+                if (elValeur) elValeur.textContent = formatEuros(stats.valeurObjets);
+                if (elNet) elNet.textContent = formatEuros(stats.totalNet);
+            } catch (error) {
+                console.error("Erreur mise à jour dashboard:", error);
+            }
+        }
+
+        function rendreListeChantiers() {
+            try {
+                const container = document.getElementById('chantiers-container');
+                if (!container) return;
+
+                const chantiersFiltres = filtrerChantiers();
+                
+                if (chantiersFiltres.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                            </svg>
+                            <p>Aucun chantier trouvé</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = '';
+                chantiersFiltres.forEach(chantier => {
+                    const net = chantier.montantPrestation - chantier.estimationObjets;
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <span class="card-title">${echapperHTML(chantier.client)}</span>
+                            <span class="badge ${chantier.statut === 'En cours' ? 'badge-warning' : 'badge-success'}">${echapperHTML(chantier.statut)}</span>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-info"><strong>Adresse :</strong> ${echapperHTML(chantier.adresse)}</p>
+                            <p class="card-info"><strong>Date :</strong> ${echapperHTML(chantier.datePrevue)}</p>
+                            <div class="card-amounts">
+                                <div>Prestation: <strong>${formatEuros(chantier.montantPrestation)}</strong></div>
+                                <div>Objets: <strong>-${formatEuros(chantier.estimationObjets)}</strong></div>
+                                <div>Net Facturé: <strong style="color:var(--primary);">${formatEuros(net)}</strong></div>
+                            </div>
+                            ${chantier.notes ? `<p class="card-info" style="margin-top:8px; font-style:italic;">"${echapperHTML(chantier.notes)}"</p>` : ''}
+                        </div>
+                        <div class="card-footer">
+                            <button class="btn btn-sm btn-secondary btn-detail" data-id="${chantier.id}">Détails (${chantier.objets.length})</button>
+                            <div>
+                                ${chantier.statut === 'En cours' ? `<button class="btn btn-sm btn-success btn-terminer" data-id="${chantier.id}">Terminer</button>` : ''}
+                                <button class="btn btn-sm btn-danger btn-supprimer" data-id="${chantier.id}">Supprimer</button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+                attacherEvenementsCartes();
+            } catch (error) {
+                console.error("Erreur rendu liste chantiers:", error);
+            }
+        }
+
+        function attacherEvenementsCartes() {
+            document.querySelectorAll('.btn-detail').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    ouvrirModaleDetail(id);
+                });
+            });
+
+            document.querySelectorAll('.btn-terminer').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    basculerStatutChantier(id);
+                });
+            });
+
+            document.querySelectorAll('.btn-supprimer').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    supprimerChantierAction(id);
+                });
+            });
+        }
+
+        function ouvrirModaleDetail(id) {
+            chantierActifId = id;
+            mettreAJourModaleDetail(id);
+            const modal = document.getElementById('modal-detail');
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function mettreAJourModaleDetail(id) {
+            const chantier = etatGlobal.chantiers.find(c => c.id === id);
+            if (!chantier) return;
+
+            const titreEl = document.getElementById('modal-chantier-titre');
+            if (titreEl) titreEl.textContent = `Chantier : ${chantier.client}`;
+
+            const container = document.getElementById('objets-container');
+            if (!container) return;
+
+            if (chantier.objets.length === 0) {
+                container.innerHTML = '<p style="color:var(--muted); text-align:center; padding:10px;">Aucun objet valorisé pour l\'instant.</p>';
+            } else {
+                container.innerHTML = '';
+                chantier.objets.forEach(objet => {
+                    const item = document.createElement('div');
+                    item.className = 'objet-item';
+                    item.innerHTML = `
+                        <div>
+                            <strong>${echapperHTML(objet.nom)}</strong>
+                            <div style="font-size:0.8rem; color:var(--muted);">${echapperHTML(objet.categorie)}</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span style="font-weight:bold; color:var(--success);">${formatEuros(objet.valeur)}</span>
+                            <button class="btn btn-sm btn-danger btn-supp-objet" data-chantier="${chantier.id}" data-objet="${objet.id}">&times;</button>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                });
+
+                document.querySelectorAll('.btn-supp-objet').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const cId = e.currentTarget.getAttribute('data-chantier');
+                        const oId = e.currentTarget.getAttribute('data-objet');
+                        supprimerObjetAction(cId, oId);
+                    });
+                });
+            }
+        }
+
+        function ouvrirModaleFormulaire(chantier = null) {
+            const modal = document.getElementById('modal-form');
+            const form = document.getElementById('chantier-form');
+            const titre = document.getElementById('form-modal-titre');
+            if (!modal || !form) return;
+
+            form.reset();
+            const idField = document.getElementById('chantier-id');
+
+            if (chantier) {
+                if (titre) titre.textContent = "Modifier le chantier";
+                if (idField) idField.value = chantier.id;
+                document.getElementById('client').value = chantier.client;
+                document.getElementById('adresse').value = chantier.adresse;
+                document.getElementById('datePrevue').value = chantier.datePrevue;
+                document.getElementById('montantPrestation').value = chantier.montantPrestation;
+                document.getElementById('statut').value = chantier.statut;
+                document.getElementById('notes').value = chantier.notes || '';
+            } else {
+                if (titre) titre.textContent = "Nouveau chantier";
+                if (idField) idField.value = '';
+                const dateInput = document.getElementById('datePrevue');
+                if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function fermerToutesModales() {
+            document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+            chantierActifId = null;
+        }
+
+        function echapperHTML(str) {
+            if (!str) return '';
+            return str.toString()
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // --- Gestion des Actions Métier & UI ---
+
+        function basculerStatutChantier(id) {
+            const chantier = etatGlobal.chantiers.find(c => c.id === id);
+            if (chantier) {
+                chantier.statut = chantier.statut === 'En cours' ? 'Terminé' : 'En cours';
+                sauvegarderEtat();
+                renduUI();
+            }
+        }
+
+        function supprimerChantierAction(id) {
+            if (confirm("Voulez-vous vraiment supprimer ce chantier ?")) {
+                supprimerChantier(id);
+                renduUI();
+            }
+        }
+
+        function supprimerObjetAction(chantierId, objetId) {
+            supprimerObjet(chantierId, objetId);
+            renduUI();
+        }
+
+        // --- Initialisation et Écouteurs d'Événements ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                chargerEtat();
+                renduUI();
+
+                // Filtres rapides
+                const filterBtns = document.querySelectorAll('.filter-btn');
+                filterBtns.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        filterBtns.forEach(b => b.classList.remove('active'));
+                        e.currentTarget.classList.add('active');
+                        etatGlobal.filtreActif = e.currentTarget.getAttribute('data-filter');
+                        renduUI();
+                    });
+                });
+
+                // Bouton Nouveau Chantier
+                const btnNouveau = document.getElementById('btn-nouveau-chantier');
+                if (btnNouveau) {
+                    btnNouveau.addEventListener('click', () => ouvrirModaleFormulaire());
+                }
+
+                // Boutons de fermeture modales
+                document.querySelectorAll('.close-modal').forEach(btn => {
+                    btn.addEventListener('click', fermerToutesModales);
+                });
+
+                window.addEventListener('click', (e) => {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        if (e.target === modal) {
+                            fermerToutesModales();
+                        }
+                    });
+                });
+
+                // Soumission formulaire Chantier
+                const chantierForm = document.getElementById('chantier-form');
+                if (chantierForm) {
+                    chantierForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const id = document.getElementById('chantier-id').value;
+                        const data = {
+                            client: document.getElementById('client').value,
+                            adresse: document.getElementById('adresse').value,
+                            datePrevue: document.getElementById('datePrevue').value,
+                            montantPrestation: parseFloat(document.getElementById('montantPrestation').value) || 0,
+                            statut: document.getElementById('statut').value,
+                            notes: document.getElementById('notes').value
+                        };
+
+                        if (id) {
+                            modifierChantier(id, data);
+                        } else {
+                            ajouterChantier(data);
+                        }
+
+                        fermerToutesModales();
+                        renduUI();
+                    });
+                }
+
+                // Soumission formulaire Objet
+                const objetForm = document.getElementById('objet-form');
+                if (objetForm) {
+                    objetForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        if (!chantierActifId) return;
+
+                        const data = {
+                            nom: document.getElementById('objet-nom').value,
+                            categorie: document.getElementById('objet-categorie').value,
+                            valeur: parseFloat(document.getElementById('objet-valeur').value) || 0
+                        };
+
+                        ajouterObjet(chantierActifId, data);
+                        objetForm.reset();
+                        renduUI();
+                    });
+                }
+
+                // Bouton Reset Demo
+                const btnReset = document.getElementById('btn-reset-demo');
+                if (btnReset) {
+                    btnReset.addEventListener('click', () => {
+                        if (confirm("Réinitialiser avec les données de démonstration ? Toutes vos modifications seront perdues.")) {
+                            reinitialiserDemo();
+                            renduUI();
+                        }
+                    });
+                }
+
+                // Boutons d'export / import
+                const btnExportJson = document.getElementById('btn-export-json');
+                if (btnExportJson) {
+                    btnExportJson.addEventListener('click', exporterJSON);
+                }
+
+                const btnExportCsv = document.getElementById('btn-export-csv');
+                if (btnExportCsv) {
+                    btnExportCsv.addEventListener('click', exporterCSV);
+                }
+
+            } catch (error) {
+                console.error("Erreur lors de l'initialisation de l'application:", error);
+            }
+        });
+} catch (err) { console.error('Erreur bloc 3:', err); }
+  </script>
+</body>
+</html>
