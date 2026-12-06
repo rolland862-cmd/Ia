@@ -37,51 +37,58 @@ jobs:
       - name: Install Android Platform & Build-Tools 35
         shell: bash
         run: |
+          set -euo pipefail
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Write generated HTML to www/index.html
         shell: bash
+        env:
+          HTML_B64: ${{ inputs.html_base64 }}
         run: |
+          set -euo pipefail
           mkdir -p www
-          printf '%s' "${{ inputs.html_base64 }}" | tr -d '\r\n ' | base64 -d > www/index.html
+          printf '%s' "$HTML_B64" | tr -d '\r\n[:space:]' | tr '_-' '/+' | base64 -d > www/index.html
           ls -lh www/index.html
 
       - name: Install Capacitor & build Android project
         shell: bash
+        env:
+          APP_NAME: ${{ inputs.app_name }}
         run: |
+          set -euo pipefail
           if [ ! -f package.json ]; then
-            npm init -y
+            npm init -y >/dev/null
           fi
           npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
 
-          SAFE_PKG=$(echo "${{ inputs.app_name }}" | iconv -f utf-8 -t ascii//TRANSLIT 2>/dev/null | tr -cd '[:alnum:]' | tr '[:upper:]' '[:lower:]')
+          SAFE_PKG=$(printf '%s' "$APP_NAME" | iconv -f utf-8 -t ascii//TRANSLIT 2>/dev/null | tr -cd '[:alnum:]' | tr '[:upper:]' '[:lower:]')
           [ -z "$SAFE_PKG" ] && SAFE_PKG="devstudioapp"
 
-          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ]; then
-            npx cap init "${{ inputs.app_name }}" "com.devstudio.${SAFE_PKG}" --web-dir www
+          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ] && [ ! -f capacitor.config.mts ]; then
+            npx cap init "$APP_NAME" "com.devstudio.${SAFE_PKG}" --web-dir www
           fi
 
           if [ ! -d android ]; then
             npx cap add android
-          else
-            npx cap sync android
           fi
 
           if [ -f android/variables.gradle ]; then
             sed -i -E 's/(compileSdkVersion\s*=\s*)[0-9]+/\135/g; s/(targetSdkVersion\s*=\s*)[0-9]+/\135/g' android/variables.gradle
           fi
           if [ -f android/app/build.gradle ]; then
-            sed -i -E 's/(compileSdk\s+)[0-9]+/\135/g; s/(targetSdk\s+)[0-9]+/\135/g' android/app/build.gradle
+            sed -i -E 's/(compileSdk\s*=?\s*)[0-9]+/\135/g; s/(targetSdk\s*=?\s*)[0-9]+/\135/g' android/app/build.gradle
           fi
+
+          npx cap sync android
 
       - name: Assemble Debug APK
         shell: bash
         run: |
+          set -euo pipefail
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cd ..
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
