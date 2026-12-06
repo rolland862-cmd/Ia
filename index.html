@@ -823,7 +823,7 @@
           <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444] shrink-0"></span>
           <h1 class="font-bold text-sm sm:text-base tracking-tight text-white truncate">DevStudio <span class="text-studio-accent">Multi-IA</span></h1>
         </div>
-        <p id="header-subtitle" class="text-[11px] text-slate-400 truncate">Village &amp; Discussion • Code 4 000+ Lignes</p>
+        <p id="header-subtitle" class="text-[11px] text-slate-400 truncate">Village &amp; Discussion • Multi-Blocs → APK Complet</p>
       </div>
     </div>
 
@@ -1053,7 +1053,7 @@
             </div>
             <div>
               <h2 class="font-bold text-base text-white">Village &amp; Discussion IA</h2>
-              <p class="text-xs text-slate-400">Génération complète d'un seul tenant, export .html &amp; déclenchement .APK GitHub Actions.</p>
+              <p class="text-xs text-slate-400">Génération multi-blocs modulaire, fusion automatique au build .APK &amp; export .html.</p>
             </div>
           </div>
 
@@ -1074,7 +1074,7 @@
               <div class="font-semibold text-emerald-400 flex items-center gap-1 mb-1">
                 <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> 3. Assembleur
               </div>
-              <p class="text-slate-400 text-[11px]">Code complet sans raccourci + suite auto.</p>
+              <p class="text-slate-400 text-[11px]">Multi-blocs complets + assemblage auto.</p>
             </div>
             <div class="p-2.5 rounded-xl bg-studio-bg/90 border border-studio-border/60">
               <div class="font-semibold text-sky-400 flex items-center gap-1 mb-1">
@@ -1088,7 +1088,7 @@
             <div class="text-xs text-amber-200">
               <strong>Étape 1 :</strong> Ajoutez vos clés API dans les réglages (retry + bascule auto multi-fournisseurs).
             </div>
-            <button onclick="openModal('modal-settings')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shrink-0 transition">
+            <button type="button" onclick="openModal('modal-settings')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shrink-0 transition">
               Configurer
             </button>
           </div>
@@ -1128,15 +1128,15 @@
             </button>
 
             <div class="flex-1 min-w-0 bg-studio-bg border border-studio-border focus-within:border-studio-accent rounded-2xl px-3 py-2 flex items-end transition">
-              <textarea id="user-input" rows="1" placeholder="Décrivez votre application complète en un seul jet..." class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none resize-none max-h-28 leading-snug"></textarea>
+              <textarea id="user-input" rows="1" placeholder="Décrivez votre application (générée en plusieurs blocs puis assemblée pour l'APK)..." class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none resize-none max-h-28 leading-snug"></textarea>
             </div>
 
-            <button type="button" id="btn-quick-export-html" class="p-2.5 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 active:scale-95 shrink-0 flex items-center gap-1 text-xs font-bold" title="Télécharger en fichier .html">
+            <button type="button" id="btn-quick-export-html" class="p-2.5 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 active:scale-95 shrink-0 flex items-center gap-1 text-xs font-bold" title="Assembler et télécharger en fichier .html">
               <i data-lucide="file-code-2" class="w-4 h-4"></i>
               <span class="hidden sm:inline">.html</span>
             </button>
 
-            <button type="button" id="btn-open-gh-apk" class="p-2.5 rounded-2xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/40 active:scale-95 shrink-0 flex items-center gap-1 text-xs font-bold" title="Générer .APK via GitHub Actions">
+            <button type="button" id="btn-open-gh-apk" class="p-2.5 rounded-2xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/40 active:scale-95 shrink-0 flex items-center gap-1 text-xs font-bold" title="Assembler tous les blocs et lancer le build .APK via GitHub Actions">
               <i data-lucide="smartphone" class="w-4 h-4"></i>
               <span class="hidden sm:inline">.APK</span>
             </button>
@@ -1147,7 +1147,7 @@
           </div>
 
           <div class="flex items-center justify-between gap-2 px-1 text-[11px] text-slate-400">
-            <span id="import-status-label" class="truncate">Fichier .html / .txt / .yml : import &amp; export direct</span>
+            <span id="import-status-label" class="truncate">Multi-blocs → Assemblage auto au build .APK</span>
             <div class="flex items-center gap-1.5 shrink-0">
               <label for="export-filename-input" class="text-slate-400">Nom :</label>
               <input
@@ -1163,7 +1163,7 @@
       </footer>
     </section>
 
-    <!-- MENU 2 : CODE DÉDIÉ (ÉDITEUR + EXTRAITS + EXPORT) -->
+    <!-- MENU 2 : CODE DÉDIÉ (ÉDITEUR ASSEMBLÉ + BLOCS SÉPARÉS + EXPORT) -->
     <section id="view-code" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden bg-slate-950/95">
       <div class="bg-studio-surface border-b border-studio-border px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
@@ -1175,7 +1175,11 @@
         </div>
 
         <div class="flex items-center gap-1.5">
-          <button type="button" id="btn-code-format-sync" class="px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition" title="Synchroniser vers Preview">
+          <button type="button" id="btn-code-assemble-now" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/45 text-indigo-200 border border-indigo-500/40 text-xs font-semibold flex items-center gap-1 transition" title="Fusionner tous les blocs en un HTML complet">
+            <i data-lucide="combine" class="w-3.5 h-3.5"></i>
+            <span>Assembler</span>
+          </button>
+          <button type="button" id="btn-code-format-sync" class="px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition" title="Assembler et synchroniser vers Preview">
             <i data-lucide="play" class="w-3.5 h-3.5 text-emerald-400"></i>
             <span>Lancer Preview</span>
           </button>
@@ -1194,13 +1198,13 @@
         <div class="max-w-4xl mx-auto space-y-4">
           <div class="rounded-2xl bg-studio-surface border border-studio-border overflow-hidden shadow-lg">
             <div class="px-3.5 py-2 bg-studio-bg/80 border-b border-studio-border/60 flex items-center justify-between text-[11px]">
-              <span class="font-mono text-emerald-300 font-semibold">Code principal (HTML / YAML / Script)</span>
+              <span class="font-mono text-emerald-300 font-semibold">Code assemblé complet (prêt pour Preview, .html &amp; build .APK)</span>
               <span id="code-line-count" class="font-mono text-slate-400">0 lignes • 0 car.</span>
             </div>
             <textarea
               id="code-editor-area"
               spellcheck="false"
-              placeholder="Le code généré ou votre YAML build-apk.yml apparaîtra ici."
+              placeholder="Le code assemblé complet (ou votre YAML build-apk.yml) apparaîtra ici."
               class="w-full h-72 sm:h-96 p-3.5 bg-[#0d1117] text-slate-100 font-mono text-xs leading-relaxed focus:outline-none resize-y"
             ></textarea>
           </div>
@@ -1209,14 +1213,14 @@
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
                 <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-400"></i>
-                Blocs &amp; Extraits de la session
+                Blocs générés par les IA (fusionnés automatiquement au build .APK)
               </h3>
               <button type="button" id="btn-back-to-chat-from-code" class="text-[11px] text-studio-accent hover:underline font-semibold">
                 ← Retour Discussion
               </button>
             </div>
             <div id="code-snippets-list" class="prose-studio text-xs text-slate-300">
-              <p class="text-slate-400 text-xs">Aucun extrait supplémentaire pour le moment.</p>
+              <p class="text-slate-400 text-xs">Aucun bloc de code généré pour le moment.</p>
             </div>
           </div>
         </div>
@@ -1231,14 +1235,14 @@
           <span id="preview-source-tag" class="text-[10px] px-2 py-0.5 rounded-full bg-studio-card text-slate-400">Aucun code chargé</span>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="btn-reload-preview" class="p-1.5 rounded-lg bg-studio-card hover:bg-slate-700 text-slate-200 text-xs flex items-center gap-1" title="Recharger">
+          <button type="button" id="btn-reload-preview" class="p-1.5 rounded-lg bg-studio-card hover:bg-slate-700 text-slate-200 text-xs flex items-center gap-1" title="Recharger">
             <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
           </button>
-          <button id="btn-copy-preview-code" class="px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1">
+          <button type="button" id="btn-copy-preview-code" class="px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
             <span>Copier HTML</span>
           </button>
-          <button id="btn-download-html" class="px-2.5 py-1.5 rounded-lg bg-studio-accent hover:bg-studio-accentHover text-white text-xs font-medium flex items-center gap-1">
+          <button type="button" id="btn-download-html" class="px-2.5 py-1.5 rounded-lg bg-studio-accent hover:bg-studio-accentHover text-white text-xs font-medium flex items-center gap-1">
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Exporter .html</span>
           </button>
@@ -1253,7 +1257,7 @@
             <p id="sandbox-error-text" class="font-mono text-[11px] text-rose-300 break-all mt-0.5"></p>
           </div>
         </div>
-        <button id="btn-autofix-error" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 shadow transition">
+        <button type="button" id="btn-autofix-error" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 shadow transition">
           <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
           <span>Auto-corriger</span>
         </button>
@@ -1266,7 +1270,7 @@
             <i data-lucide="code-2" class="w-7 h-7"></i>
           </div>
           <h3 class="font-bold text-sm text-white mb-1">Aucun aperçu disponible</h3>
-          <p class="text-xs text-slate-400 max-w-xs">Générez une page HTML dans le mode Code pour la tester ici.</p>
+          <p class="text-xs text-slate-400 max-w-xs">Générez une application multi-blocs dans le mode Code pour la tester ici.</p>
         </div>
       </div>
     </section>
@@ -1281,7 +1285,7 @@
           <i data-lucide="sliders-horizontal" class="w-5 h-5 text-studio-accent"></i>
           <h2 class="font-bold text-base text-white">Configuration API, Modèles &amp; Design</h2>
         </div>
-        <button onclick="closeModal('modal-settings')" class="p-1.5 rounded-xl bg-studio-card text-slate-400 hover:text-white">
+        <button type="button" onclick="closeModal('modal-settings')" class="p-1.5 rounded-xl bg-studio-card text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -1406,7 +1410,7 @@
 
           <div class="space-y-1">
             <div class="flex items-center justify-between text-[11px]">
-              <label for="model-agent3" class="text-emerald-300 font-semibold">3. Assembleur (Réponse à l'audit &amp; Code complet)</label>
+              <label for="model-agent3" class="text-emerald-300 font-semibold">3. Assembleur (Multi-blocs &amp; Code complet)</label>
               <span id="label-model-agent3" class="font-mono text-[10px] text-slate-400">Mistral — Codestral</span>
             </div>
             <select id="model-agent3" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white">
@@ -1423,8 +1427,8 @@
       </div>
 
       <div class="p-4 border-t border-studio-border bg-studio-bg/50 flex justify-end gap-2">
-        <button onclick="closeModal('modal-settings')" class="px-4 py-2 rounded-xl bg-studio-card text-slate-300 text-xs font-semibold">Annuler</button>
-        <button id="btn-save-settings" class="px-5 py-2 rounded-xl bg-studio-accent hover:bg-studio-accentHover text-white text-xs font-bold shadow">Enregistrer</button>
+        <button type="button" onclick="closeModal('modal-settings')" class="px-4 py-2 rounded-xl bg-studio-card text-slate-300 text-xs font-semibold">Annuler</button>
+        <button type="button" id="btn-save-settings" class="px-5 py-2 rounded-xl bg-studio-accent hover:bg-studio-accentHover text-white text-xs font-bold shadow">Enregistrer</button>
       </div>
     </div>
   </div>
@@ -1437,7 +1441,7 @@
           <i data-lucide="history" class="w-5 h-5 text-studio-accent"></i>
           <span>Projets sauvegardés</span>
         </h2>
-        <button onclick="closeModal('modal-history')" class="p-1.5 rounded-xl bg-studio-card text-slate-400 hover:text-white">
+        <button type="button" onclick="closeModal('modal-history')" class="p-1.5 rounded-xl bg-studio-card text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -1451,7 +1455,7 @@
       <div class="px-5 py-4 border-b border-studio-border flex items-center justify-between shrink-0">
         <h2 class="font-bold text-sm text-white flex items-center gap-2">
           <i data-lucide="smartphone" class="w-4 h-4 text-indigo-400"></i>
-          <span>Workflow build-apk.yml &amp; Build .APK</span>
+          <span>Assemblage Complet &amp; Build .APK</span>
         </h2>
         <button type="button" id="btn-close-gh-apk" class="p-1.5 rounded-xl bg-studio-card text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1508,7 +1512,7 @@
         </button>
         <button type="button" id="btn-trigger-gh-apk" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold flex items-center justify-center gap-2 transition">
           <i data-lucide="rocket" class="w-4 h-4"></i>
-          <span>Lancer le build .APK</span>
+          <span>Assembler &amp; Lancer build .APK</span>
         </button>
       </div>
     </div>
@@ -1522,7 +1526,7 @@
           <i data-lucide="smartphone" class="w-5 h-5 text-emerald-400"></i>
           <span>Mise en production Locale &amp; Android 17</span>
         </h2>
-        <button onclick="closeModal('modal-deploy')" class="p-1.5 rounded-xl bg-studio-card text-slate-400 hover:text-white">
+        <button type="button" onclick="closeModal('modal-deploy')" class="p-1.5 rounded-xl bg-studio-card text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -1582,7 +1586,7 @@ adb reverse tcp:8080 tcp:8080</code></pre>
     };
   </script>
 
-  <!-- DÉCLENCHEUR BUILD .APK + SUIVI AUTO + TÉLÉCHARGEMENT ARTIFACT VIA GITHUB ACTIONS -->
+  <!-- DÉCLENCHEUR BUILD .APK + ASSEMBLAGE MULTI-BLOCS + SUIVI AUTO VIA GITHUB ACTIONS -->
   <script>
     (function initGitHubApkTrigger() {
       const STORAGE_KEY = 'devstudio_gh_apk_cfg_v1';
@@ -1789,14 +1793,19 @@ jobs:
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const cfg = JSON.parse(raw);
-            if (cfg.owner) document.getElementById('gh-owner').value = cfg.owner;
-            if (cfg.repo) document.getElementById('gh-repo').value = cfg.repo;
-            if (cfg.workflow) document.getElementById('gh-workflow').value = cfg.workflow;
+            const ownerEl = document.getElementById('gh-owner');
+            const repoEl = document.getElementById('gh-repo');
+            const wfEl = document.getElementById('gh-workflow');
+            const appEl = document.getElementById('gh-app-name');
+            const tokEl = document.getElementById('gh-token');
+            if (cfg.owner && ownerEl) ownerEl.value = cfg.owner;
+            if (cfg.repo && repoEl) repoEl.value = cfg.repo;
+            if (cfg.workflow && wfEl) wfEl.value = cfg.workflow;
             if (cfg.appName) {
               appName = cfg.appName;
-              document.getElementById('gh-app-name').value = cfg.appName;
+              if (appEl) appEl.value = cfg.appName;
             }
-            if (cfg.token) document.getElementById('gh-token').value = cfg.token;
+            if (cfg.token && tokEl) tokEl.value = cfg.token;
           }
         } catch (_) {}
 
@@ -2034,24 +2043,37 @@ jobs:
         }
       }
 
-      yamlTextarea?.addEventListener('input', () => {
-        saveCustomYaml(yamlTextarea.value);
-      });
+      if (yamlTextarea) {
+        yamlTextarea.addEventListener('input', () => {
+          saveCustomYaml(yamlTextarea.value);
+        });
+      }
 
-      resetYamlBtn?.addEventListener('click', () => {
-        const appName = (document.getElementById('gh-app-name')?.value || 'DevStudio App').trim();
-        const fresh = buildDefaultBuildApkYaml(appName);
-        if (yamlTextarea) yamlTextarea.value = fresh;
-        saveCustomYaml(fresh);
-        if (typeof showToast === 'function') {
-          showToast("YAML réinitialisé (Java 21 + SDK 36)", "info");
-        }
-      });
+      if (resetYamlBtn) {
+        resetYamlBtn.addEventListener('click', () => {
+          const appName = (document.getElementById('gh-app-name')?.value || 'DevStudio App').trim();
+          const fresh = buildDefaultBuildApkYaml(appName);
+          if (yamlTextarea) yamlTextarea.value = fresh;
+          saveCustomYaml(fresh);
+          if (typeof showToast === 'function') {
+            showToast("YAML réinitialisé (Java 21 + SDK 36)", "info");
+          }
+        });
+      }
 
       document.getElementById('btn-open-gh-apk')?.addEventListener('click', () => {
         clearPollTimer();
+        if (typeof window.assembleCurrentSessionCode === 'function') {
+          window.assembleCurrentSessionCode(false);
+        }
         loadCfg();
-        if (statusEl) statusEl.innerHTML = '';
+        const assembled = typeof getCurrentCodeFromAnySource === 'function' ? getCurrentCodeFromAnySource() : '';
+        const partsCount = Array.isArray(window.STATE?.codeParts) ? window.STATE.codeParts.length : 0;
+        if (statusEl) {
+          statusEl.innerHTML = assembled
+            ? `Code assemblé prêt : <strong>${assembled.split('\n').length.toLocaleString('fr-FR')} lignes</strong> (${partsCount} bloc(s) fusionnés).`
+            : 'Aucun bloc de code détecté pour le moment.';
+        }
         modal?.classList.remove('hidden');
         if (window.lucide) lucide.createIcons();
       });
@@ -2097,30 +2119,30 @@ jobs:
         const { owner, repo, workflowRaw, appName, token } = getFormValues();
         const workflowFileName = normalizeWorkflowPath(workflowRaw).replace(/^\.github\/workflows\//, '');
 
-        const rawCode = typeof getCurrentCodeFromAnySource === 'function'
-          ? getCurrentCodeFromAnySource()
-          : (document.getElementById('code-editor-area')?.value || '');
+        const assembledSource = typeof window.assembleCurrentSessionCode === 'function'
+          ? window.assembleCurrentSessionCode(false)
+          : (typeof getCurrentCodeFromAnySource === 'function' ? getCurrentCodeFromAnySource() : '');
 
         if (!owner || !repo || !token) {
           if (statusEl) statusEl.textContent = "Renseignez Owner, Repo et Token GitHub.";
           return;
         }
-        if (!rawCode || !rawCode.trim()) {
-          if (statusEl) statusEl.textContent = "Aucun code HTML à envoyer dans l'onglet Code.";
+        if (!assembledSource || !assembledSource.trim()) {
+          if (statusEl) statusEl.textContent = "Aucun bloc de code à assembler pour le build .APK.";
           return;
         }
 
         const fullHtml = typeof wrapAsCompleteHtml === 'function'
-          ? wrapAsCompleteHtml(rawCode, appName)
-          : rawCode;
+          ? wrapAsCompleteHtml(assembledSource, appName)
+          : assembledSource;
 
         const b64 = utf8ToBase64(fullHtml);
         if (b64.length > 60000) {
           if (statusEl) {
-            statusEl.innerHTML = `<span class="text-amber-300 font-semibold">Code volumineux (${Math.round(b64.length / 1024)} Ko encodés)</span> : dépasse la limite sécurisée de 60 Ko pour <code>html_base64</code>. Utilisez l'export <code>.html</code> puis déposez le fichier dans <code>www/index.html</code> du dépôt.`;
+            statusEl.innerHTML = `<span class="text-amber-300 font-semibold">Code complet assemblé (${Math.round(b64.length / 1024)} Ko encodés)</span> : dépasse la limite de 60 Ko pour <code>workflow_dispatch</code>. Utilisez le bouton <strong>.html</strong> pour télécharger le fichier complet assemblé et le déposer dans <code>www/index.html</code>.`;
           }
           if (typeof showToast === 'function') {
-            showToast("HTML trop volumineux pour workflow_dispatch : exportez le .html", "info");
+            showToast("HTML complet > 60 Ko : exportez le .html assemblé", "info");
           }
           return;
         }
@@ -2128,7 +2150,7 @@ jobs:
         saveCfg({ owner, repo, workflow: workflowRaw, appName, token });
         triggerBtn.disabled = true;
         if (updateWorkflowBtn) updateWorkflowBtn.disabled = true;
-        if (statusEl) statusEl.textContent = "Lancement du build .APK sur GitHub Actions...";
+        if (statusEl) statusEl.textContent = `Assemblage validé (${fullHtml.split('\n').length} lignes) — lancement du build .APK...`;
 
         try {
           const branch = await getDefaultBranch(owner, repo, token);
@@ -2157,10 +2179,10 @@ jobs:
           }
 
           if (statusEl) {
-            statusEl.innerHTML = `Build lancé sur <code>${escapeHtml(branch)}</code> pour <strong>${escapeHtml(appName)}</strong>. Suivi automatique de la compilation en cours...`;
+            statusEl.innerHTML = `Build .APK lancé avec le code complet (${fullHtml.split('\n').length} lignes) sur <code>${escapeHtml(branch)}</code> pour <strong>${escapeHtml(appName)}</strong>. Suivi en cours...`;
           }
           if (typeof showToast === 'function') {
-            showToast("Build .APK déclenché — suivi en cours", "success");
+            showToast("Build .APK déclenché avec code complet", "success");
           }
 
           pollTimer = setTimeout(() => {
@@ -2390,13 +2412,13 @@ python3 -m http.server 8080 --bind 0.0.0.0
         },
         assembler: {
           name: 'Assembleur',
-          desc: 'Répond à l’audit et forge un code complet d’un seul tenant avec suite auto si besoin.',
+          desc: 'Écrit en plusieurs blocs complets puis assemble automatiquement pour le build .APK.',
           actionLabel: 'Ouvrir Code',
-          lines: ['Forge complète prête !', 'Suite auto active', 'Réponse à l’audit']
+          lines: ['Multi-blocs prêt !', 'Assemblage auto OK', 'Réponse à l’audit']
         },
         tester: {
           name: 'Testeur QA',
-          desc: 'Teste le rendu dans la Sandbox, corrige les erreurs JS et exporte .html / .APK / PDF.',
+          desc: 'Teste le rendu assemblé dans la Sandbox, corrige les erreurs JS et exporte .html / .APK / PDF.',
           actionLabel: 'Ouvrir Preview',
           lines: ['Sandbox surveillée', 'Zéro alerte bloquante', 'Export .html prêt']
         }
@@ -2410,11 +2432,11 @@ python3 -m http.server 8080 --bind 0.0.0.0
 
       const modeConfig = {
         code: {
-          placeholder: "Décrivez votre application complète en un seul jet...",
+          placeholder: "Décrivez votre application (générée en plusieurs blocs puis assemblée pour l'APK)...",
           idle: {
             architect: ['Chef Flash-Lite', 'Ordre court', 'Cap projet'],
             auditor: ['Débat audit', 'Vérif ordre', 'Points clés'],
-            assembler: ['Forge complète', 'Suite auto', 'Prêt'],
+            assembler: ['Multi-blocs', 'Fusion APK', 'Prêt'],
             tester: ['Labo QA prêt', 'Check sandbox', 'Auto-fix OK']
           }
         },
@@ -2609,7 +2631,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
           }
           triggerHqPulse(550);
           updateInspectorUI();
-          showToast(`${prof.name} : ${randomLine}`, 'info');
+          if (typeof showToast === 'function') showToast(`${prof.name} : ${randomLine}`, 'info');
         });
       });
 
@@ -2630,14 +2652,14 @@ python3 -m http.server 8080 --bind 0.0.0.0
               : "Audite mon projet et liste les bugs ou cas limites à corriger en priorité.";
           } else {
             inputEl.value = inputEl.value.trim()
-              ? `Donne un ordre de build compact et génère en un seul jet complet : ${inputEl.value.trim()}`
-              : "Donne un ordre de build compact et génère une page HTML complète d'un seul tenant sans raccourci.";
+              ? `Génère en plusieurs blocs modulaires complets (qui seront assemblés pour l'APK) : ${inputEl.value.trim()}`
+              : "Génère une application complète en 3 blocs (HTML/CSS, logique/stockage, UI/événements) sans raccourci.";
           }
           inputEl.style.height = 'auto';
           inputEl.style.height = Math.min(inputEl.scrollHeight, 112) + 'px';
           inputEl.focus();
         }
-        showToast(`Prêt avec ${ROLE_PROFILES[selectedRole]?.name || 'l’agent'}`, 'info');
+        if (typeof showToast === 'function') showToast(`Prêt avec ${ROLE_PROFILES[selectedRole]?.name || 'l’agent'}`, 'info');
       });
 
       document.getElementById('btn-villager-roam')?.addEventListener('click', () => {
@@ -2645,7 +2667,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
         currentWorkLabel = '';
         applyRoleVisuals();
         roamVillage();
-        showToast("Patrouille du village relancée", "info");
+        if (typeof showToast === 'function') showToast("Patrouille du village relancée", "info");
       });
 
       document.querySelectorAll('.studio-mode-btn').forEach((btn) => {
@@ -2704,7 +2726,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
 
         const printWin = window.open('', '_blank', 'width=820,height=900');
         if (!printWin) {
-          showToast("Autorisez les popups ou utilisez Imprimer → Enregistrer en PDF", "info");
+          if (typeof showToast === 'function') showToast("Autorisez les popups ou utilisez Imprimer → Enregistrer en PDF", "info");
           setTimeout(() => window.setActiveAiCharacter(null), 900);
           return;
         }
@@ -2733,7 +2755,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
 </html>`);
         printWin.document.close();
         setTimeout(() => {
-          if (!STATE.isGenerating) window.setActiveAiCharacter(null);
+          if (!window.STATE?.isGenerating) window.setActiveAiCharacter(null);
         }, 1200);
       };
 
@@ -2750,7 +2772,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
     })();
   </script>
 
-  <!-- ORCHESTRATEUR DIRECT + RETRY AUTO + GÉNÉRATION COMPLÈTE + INDEXEDDB + TESTEUR QA -->
+  <!-- ORCHESTRATEUR MULTI-BLOCS + ASSEMBLAGE COMPLET POUR APK + INDEXEDDB + TESTEUR QA -->
   <script>
     const STATE = {
       settings: {
@@ -2766,9 +2788,11 @@ python3 -m http.server 8080 --bind 0.0.0.0
       sessions: [],
       currentSessionId: null,
       latestHtmlCode: '',
+      codeParts: [],
       isGenerating: false,
       abortController: null
     };
+    window.STATE = STATE;
 
     const GEMINI_AUTO_CHAIN = [
       'gemini-3.5-flash-lite',
@@ -2817,6 +2841,159 @@ python3 -m http.server 8080 --bind 0.0.0.0
       }
     }
 
+    function extractAllCodeBlocks(markdownText) {
+      const blocks = [];
+      const regex = /```([a-zA-Z0-9_-]*)\s*([\s\S]*?)```/g;
+      let match;
+      while ((match = regex.exec(String(markdownText || ''))) !== null) {
+        const lang = (match[1] || 'html').trim().toLowerCase();
+        const content = (match[2] || '').trim();
+        if (content) {
+          blocks.push({ lang, content });
+        }
+      }
+      return blocks;
+    }
+
+    function assembleFullHtmlFromParts(partsList, fallbackTitle = 'DevStudio App') {
+      const cleanParts = (Array.isArray(partsList) ? partsList : [])
+        .map(p => (typeof p === 'string' ? p : (p && p.content) || ''))
+        .map(s => String(s || '').trim())
+        .filter(Boolean);
+
+      if (cleanParts.length === 0) {
+        return '';
+      }
+
+      if (cleanParts.length === 1 && /<!doctype\s+html/i.test(cleanParts[0]) && /<\/html>/i.test(cleanParts[0])) {
+        return cleanParts[0];
+      }
+
+      const headChunks = [];
+      const styleChunks = [];
+      const bodyChunks = [];
+      const scriptChunks = [];
+      let titleText = fallbackTitle;
+
+      cleanParts.forEach((chunk, index) => {
+        let working = chunk;
+
+        const titleMatch = working.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+        if (titleMatch && titleMatch[1].trim()) {
+          titleText = titleMatch[1].trim();
+        }
+
+        working = working.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (_, css) => {
+          if (css.trim()) {
+            styleChunks.push(`/* --- Bloc ${index + 1} (CSS) --- */\n${css.trim()}`);
+          }
+          return '';
+        });
+
+        working = working.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (full, attrs, js) => {
+          if (/src\s*=/i.test(attrs)) {
+            headChunks.push(full.trim());
+            return '';
+          }
+          if (js.trim()) {
+            scriptChunks.push(`// --- Bloc ${index + 1} (JS) ---\ntry {\n${js.trim()}\n} catch (err) { console.error('Erreur bloc ${index + 1}:', err); }`);
+          }
+          return '';
+        });
+
+        working = working.replace(/<(?:meta|link)\b[^>]*\/?>/gi, (tag) => {
+          if (/charset|viewport|fonts\.googleapis|stylesheet/i.test(tag)) {
+            headChunks.push(tag.trim());
+            return '';
+          }
+          return tag;
+        });
+
+        working = working
+          .replace(/<!doctype\s+html[^>]*>/gi, '')
+          .replace(/<\/?html\b[^>]*>/gi, '')
+          .replace(/<\/?head\b[^>]*>/gi, '')
+          .replace(/<\/?body\b[^>]*>/gi, '')
+          .trim();
+
+        if (working) {
+          bodyChunks.push(`<!-- ========== BLOC ${index + 1} ========== -->\n${working}`);
+        }
+      });
+
+      const uniqueHead = [...new Set(headChunks)].join('\n  ');
+      const combinedCss = styleChunks.join('\n\n');
+      const combinedJs = scriptChunks.join('\n\n');
+      const combinedBody = bodyChunks.join('\n\n');
+
+      return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(titleText)}</title>
+  ${uniqueHead}
+  <style>
+${combinedCss}
+  </style>
+</head>
+<body>
+${combinedBody}
+  <script>
+${combinedJs}
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function renderPartsListUI(partsList) {
+      const snippetsList = document.getElementById('code-snippets-list');
+      if (!snippetsList) return;
+
+      const list = Array.isArray(partsList) ? partsList : [];
+      if (list.length === 0) {
+        snippetsList.innerHTML = `<p class="text-slate-400 text-xs">Aucun bloc de code généré pour le moment.</p>`;
+        return;
+      }
+
+      snippetsList.innerHTML = list.map((b, idx) => {
+        const bLines = String(b.content || '').split('\n').length;
+        const previewSlice = b.content.length > 50000
+          ? `${b.content.slice(0, 50000)}\n/* ... [${(b.content.length - 50000).toLocaleString('fr-FR')} caractères supplémentaires dans l'éditeur principal ci-dessus] ... */`
+          : b.content;
+        return `
+          <div class="mb-3 last:mb-0">
+            <div class="flex items-center justify-between text-[11px] font-mono text-emerald-300 mb-1">
+              <span>Bloc #${idx + 1} (${escapeHtml(b.lang || 'html')} • ${bLines.toLocaleString('fr-FR')} lignes)</span>
+              <span class="text-slate-400">Inclus dans l'assemblage .APK</span>
+            </div>
+            <pre><code>${escapeHtml(previewSlice)}</code></pre>
+          </div>
+        `;
+      }).join('');
+
+      snippetsList.querySelectorAll('pre code').forEach((blk) => {
+        if (blk.textContent.length < 35000 && window.hljs) {
+          hljs.highlightElement(blk);
+        }
+      });
+    }
+
+    window.assembleCurrentSessionCode = function(autoLoadSandbox = true) {
+      const parts = Array.isArray(STATE.codeParts) && STATE.codeParts.length > 0
+        ? STATE.codeParts
+        : (STATE.latestHtmlCode ? [{ lang: 'html', content: STATE.latestHtmlCode }] : []);
+
+      const assembled = parts.length > 1
+        ? assembleFullHtmlFromParts(parts, document.getElementById('gh-app-name')?.value || 'DevStudio App')
+        : (parts[0]?.content || getCurrentCodeFromAnySource() || '');
+
+      if (assembled && assembled.trim()) {
+        setActiveCodeWorkspace(assembled, autoLoadSandbox, false);
+      }
+      return assembled;
+    };
+
     let _statsRafId = null;
     function syncCodeMenuStats(codeStr = '') {
       if (_statsRafId) cancelAnimationFrame(_statsRafId);
@@ -2830,13 +3007,15 @@ python3 -m http.server 8080 --bind 0.0.0.0
           }
         }
         const charsCount = text.length;
+        const partsCount = Array.isArray(STATE.codeParts) ? STATE.codeParts.length : 0;
         const metaEl = document.getElementById('code-meta-tag');
         const countEl = document.getElementById('code-line-count');
         const badgeEl = document.getElementById('code-badge');
 
         if (metaEl) {
+          const partInfo = partsCount > 1 ? ` • ${partsCount} blocs fusionnés` : '';
           metaEl.textContent = text.trim()
-            ? `Code prêt (${linesCount.toLocaleString('fr-FR')} lignes • ${(charsCount / 1024).toFixed(1)} Ko)`
+            ? `Code prêt (${linesCount.toLocaleString('fr-FR')} lignes • ${(charsCount / 1024).toFixed(1)} Ko${partInfo})`
             : 'Aucun code généré';
         }
         if (countEl) {
@@ -2848,12 +3027,19 @@ python3 -m http.server 8080 --bind 0.0.0.0
       });
     }
 
-    function setActiveCodeWorkspace(codeStr, autoLoadSandbox = true) {
+    function setActiveCodeWorkspace(codeStr, autoLoadSandbox = true, syncPartsFromSingle = true) {
       const clean = String(codeStr || '');
       STATE.latestHtmlCode = clean;
+      if (syncPartsFromSingle && clean.trim() && (!Array.isArray(STATE.codeParts) || STATE.codeParts.length === 0)) {
+        STATE.codeParts = [{ lang: 'html', content: clean }];
+        renderPartsListUI(STATE.codeParts);
+      }
       if (STATE.currentSessionId) {
         const sess = STATE.sessions.find(s => s.id === STATE.currentSessionId);
-        if (sess) sess.htmlCode = clean;
+        if (sess) {
+          sess.htmlCode = clean;
+          sess.codeParts = Array.isArray(STATE.codeParts) ? STATE.codeParts.slice() : [];
+        }
         saveLargeCodeBackup(STATE.currentSessionId, clean);
       }
       const editor = document.getElementById('code-editor-area');
@@ -2900,12 +3086,15 @@ python3 -m http.server 8080 --bind 0.0.0.0
       const editorVal = document.getElementById('code-editor-area')?.value;
       if (editorVal && editorVal.trim()) return editorVal;
       if (STATE.latestHtmlCode && STATE.latestHtmlCode.trim()) return STATE.latestHtmlCode;
+      if (Array.isArray(STATE.codeParts) && STATE.codeParts.length > 0) {
+        return assembleFullHtmlFromParts(STATE.codeParts);
+      }
       return '';
     }
 
     function exportCurrentCodeAsHtml() {
       const filenameInput = document.getElementById('export-filename-input');
-      const sourceCode = getCurrentCodeFromAnySource();
+      const sourceCode = window.assembleCurrentSessionCode(false) || getCurrentCodeFromAnySource();
 
       if (!sourceCode || !sourceCode.trim()) {
         showToast("Aucun code disponible à exporter en .html", "error");
@@ -2921,7 +3110,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
 
       const fullHtml = wrapAsCompleteHtml(sourceCode, fileName);
       downloadFile(fileName, fullHtml, 'text/html;charset=utf-8');
-      showToast(`Exporté : ${fileName}`, "success");
+      showToast(`Exporté (${fullHtml.split('\n').length} lignes) : ${fileName}`, "success");
 
       if (!STATE.isGenerating && typeof window.setActiveAiCharacter === 'function') {
         setTimeout(() => {
@@ -2961,7 +3150,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
       renderSessionsList();
       if (STATE.sessions.length > 0) await loadSession(STATE.sessions[0].id);
       if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter(null);
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
       setupEventListeners();
     });
 
@@ -3001,7 +3190,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
               ...m,
               content: m.content.replace(/```([a-zA-Z0-9_-]*)\s*([\s\S]*?)```/g, (full, lang, body) => {
                 if (body.length > 60000) {
-                  return `\n\`\`\`${lang}\n/* [Code volumineux (${body.length.toLocaleString('fr-FR')} car.) sauvegardé dans l'Atelier Code / IndexedDB] */\n\`\`\`\n`;
+                  return `\n\`\`\`${lang}\n/* [Bloc volumineux (${body.length.toLocaleString('fr-FR')} car.) sauvegardé dans l'Atelier Code / IndexedDB] */\n\`\`\`\n`;
                 }
                 return full;
               })
@@ -3013,6 +3202,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
         return {
           ...sess,
           htmlCode: sess.htmlCode && sess.htmlCode.length > 180000 ? '' : sess.htmlCode,
+          codeParts: Array.isArray(sess.codeParts) && JSON.stringify(sess.codeParts).length > 180000 ? [] : (sess.codeParts || []),
           messages: trimmedMessages
         };
       });
@@ -3041,17 +3231,16 @@ python3 -m http.server 8080 --bind 0.0.0.0
       const hasAnyKey = Boolean(gemini || groq || openrouter || mistral || cerebras);
       const dot = document.getElementById('api-status-dot');
       const alertBox = document.getElementById('setup-alert');
-      if (hasAnyKey) {
-        dot.classList.replace('bg-amber-400', 'bg-emerald-400');
-        if (alertBox) alertBox.classList.add('hidden');
-      } else {
-        dot.classList.replace('bg-emerald-400', 'bg-amber-400');
-        if (alertBox) alertBox.classList.remove('hidden');
+      if (dot) {
+        dot.classList.toggle('bg-emerald-400', hasAnyKey);
+        dot.classList.toggle('bg-amber-400', !hasAnyKey);
       }
+      if (alertBox) alertBox.classList.toggle('hidden', hasAnyKey);
     }
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
+      if (!container) return;
       const toast = document.createElement('div');
       const colors = {
         info: 'bg-studio-card border-studio-border text-white',
@@ -3069,6 +3258,8 @@ python3 -m http.server 8080 --bind 0.0.0.0
     }
 
     async function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
       if (id === 'modal-settings') {
         if (typeof window.loadApiKeysPermanent === 'function') {
           STATE.settings.keys = await window.loadApiKeysPermanent(STATE.settings.keys);
@@ -3084,18 +3275,18 @@ python3 -m http.server 8080 --bind 0.0.0.0
         syncModelBadgesInSettings();
       }
       if (id === 'modal-history') renderSessionsList();
-      document.getElementById(id).classList.remove('hidden');
+      el.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+      document.getElementById(id)?.classList.add('hidden');
     }
 
     function setupEventListeners() {
-      document.getElementById('btn-settings').addEventListener('click', () => openModal('modal-settings'));
-      document.getElementById('btn-history').addEventListener('click', () => openModal('modal-history'));
-      document.getElementById('btn-deploy-guide').addEventListener('click', () => openModal('modal-deploy'));
+      document.getElementById('btn-settings')?.addEventListener('click', () => openModal('modal-settings'));
+      document.getElementById('btn-history')?.addEventListener('click', () => openModal('modal-history'));
+      document.getElementById('btn-deploy-guide')?.addEventListener('click', () => openModal('modal-deploy'));
 
       document.querySelectorAll('[data-toggle-key]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -3106,7 +3297,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
           const icon = btn.querySelector('i');
           if (icon) {
             icon.setAttribute('data-lucide', show ? 'eye-off' : 'eye');
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
           }
         });
       });
@@ -3122,20 +3313,20 @@ python3 -m http.server 8080 --bind 0.0.0.0
         });
       });
 
-      document.getElementById('btn-save-settings').addEventListener('click', async () => {
+      document.getElementById('btn-save-settings')?.addEventListener('click', async () => {
         const nextKeys = {
-          gemini: document.getElementById('key-gemini').value.trim(),
-          groq: document.getElementById('key-groq').value.trim(),
-          openrouter: document.getElementById('key-openrouter').value.trim(),
-          mistral: document.getElementById('key-mistral').value.trim(),
-          cerebras: document.getElementById('key-cerebras').value.trim()
+          gemini: document.getElementById('key-gemini')?.value.trim() || '',
+          groq: document.getElementById('key-groq')?.value.trim() || '',
+          openrouter: document.getElementById('key-openrouter')?.value.trim() || '',
+          mistral: document.getElementById('key-mistral')?.value.trim() || '',
+          cerebras: document.getElementById('key-cerebras')?.value.trim() || ''
         };
         STATE.settings.keys = typeof window.saveApiKeysPermanent === 'function'
           ? await window.saveApiKeysPermanent(nextKeys)
           : nextKeys;
-        STATE.settings.agents.agent1 = document.getElementById('model-agent1').value;
-        STATE.settings.agents.agent2 = document.getElementById('model-agent2').value;
-        STATE.settings.agents.agent3 = document.getElementById('model-agent3').value;
+        STATE.settings.agents.agent1 = document.getElementById('model-agent1')?.value || STATE.settings.agents.agent1;
+        STATE.settings.agents.agent2 = document.getElementById('model-agent2')?.value || STATE.settings.agents.agent2;
+        STATE.settings.agents.agent3 = document.getElementById('model-agent3')?.value || STATE.settings.agents.agent3;
         syncModelBadgesInSettings();
         saveState();
         updateApiIndicator();
@@ -3143,11 +3334,13 @@ python3 -m http.server 8080 --bind 0.0.0.0
         showToast("Clés & réglages enregistrés en permanence", "success");
       });
 
-      document.getElementById('btn-toggle-mode').addEventListener('click', () => {
+      document.getElementById('btn-toggle-mode')?.addEventListener('click', () => {
         STATE.debateMode = !STATE.debateMode;
-        document.getElementById('mode-label').textContent = STATE.debateMode ? "Débat IA (4)" : "Chef seul (1)";
-        document.getElementById('header-subtitle').textContent = STATE.debateMode
-          ? "Village & Discussion • Code 4 000+ Lignes"
+        const modeLabel = document.getElementById('mode-label');
+        const subEl = document.getElementById('header-subtitle');
+        if (modeLabel) modeLabel.textContent = STATE.debateMode ? "Débat IA (4)" : "Chef seul (1)";
+        if (subEl) subEl.textContent = STATE.debateMode
+          ? "Village & Discussion • Multi-Blocs → APK Complet"
           : "Chef Gemini Direct • 1 Agent";
       });
 
@@ -3156,26 +3349,37 @@ python3 -m http.server 8080 --bind 0.0.0.0
       });
 
       const codeEditor = document.getElementById('code-editor-area');
-      codeEditor?.addEventListener('input', () => {
-        STATE.latestHtmlCode = codeEditor.value;
-        if (STATE.currentSessionId) {
-          saveLargeCodeBackup(STATE.currentSessionId, codeEditor.value);
+      if (codeEditor) {
+        codeEditor.addEventListener('input', () => {
+          STATE.latestHtmlCode = codeEditor.value;
+          if (STATE.currentSessionId) {
+            saveLargeCodeBackup(STATE.currentSessionId, codeEditor.value);
+          }
+          syncCodeMenuStats(codeEditor.value);
+        });
+      }
+
+      document.getElementById('btn-code-assemble-now')?.addEventListener('click', () => {
+        const merged = window.assembleCurrentSessionCode(true);
+        if (!merged || !merged.trim()) {
+          showToast("Aucun bloc à assembler", "error");
+          return;
         }
-        syncCodeMenuStats(codeEditor.value);
+        showToast(`Code complet assemblé (${merged.split('\n').length.toLocaleString('fr-FR')} lignes)`, "success");
       });
 
       document.getElementById('btn-code-format-sync')?.addEventListener('click', () => {
-        const current = getCurrentCodeFromAnySource();
+        const current = window.assembleCurrentSessionCode(false) || getCurrentCodeFromAnySource();
         if (!current.trim()) {
           showToast("Aucun code à lancer", "error");
           return;
         }
-        setActiveCodeWorkspace(current, true);
+        setActiveCodeWorkspace(current, true, false);
         switchTab('preview');
       });
 
       document.getElementById('btn-code-copy')?.addEventListener('click', () => {
-        const current = getCurrentCodeFromAnySource();
+        const current = window.assembleCurrentSessionCode(false) || getCurrentCodeFromAnySource();
         if (!current.trim()) {
           showToast("Aucun code à copier", "error");
           return;
@@ -3189,95 +3393,105 @@ python3 -m http.server 8080 --bind 0.0.0.0
       const startNew = () => {
         STATE.currentSessionId = null;
         STATE.latestHtmlCode = '';
+        STATE.codeParts = [];
         if (codeEditor) codeEditor.value = '';
         syncCodeMenuStats('');
-        const snippetsBox = document.getElementById('code-snippets-list');
-        if (snippetsBox) snippetsBox.innerHTML = `<p class="text-slate-400 text-xs">Aucun extrait supplémentaire pour le moment.</p>`;
-        document.getElementById('chat-messages').innerHTML = '';
-        document.getElementById('chat-messages').appendChild(createWelcomeClone());
-        document.getElementById('preview-empty-state').classList.remove('hidden');
-        document.getElementById('preview-badge').classList.add('hidden');
-        document.getElementById('sandbox-error-bar').classList.add('hidden');
+        renderPartsListUI([]);
+        const chatContainer = document.getElementById('chat-messages');
+        if (chatContainer) {
+          chatContainer.innerHTML = '';
+          chatContainer.appendChild(createWelcomeClone());
+        }
+        document.getElementById('preview-empty-state')?.classList.remove('hidden');
+        document.getElementById('preview-badge')?.classList.add('hidden');
+        document.getElementById('sandbox-error-bar')?.classList.add('hidden');
         document.getElementById('gen-result-panel')?.classList.add('hidden');
         if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter(null);
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
         updateApiIndicator();
         switchTab('chat');
       };
-      document.getElementById('btn-new-chat').addEventListener('click', startNew);
-      document.getElementById('btn-mobile-new').addEventListener('click', startNew);
+      document.getElementById('btn-new-chat')?.addEventListener('click', startNew);
+      document.getElementById('btn-mobile-new')?.addEventListener('click', startNew);
 
       const textarea = document.getElementById('user-input');
       const resizeInput = () => {
+        if (!textarea) return;
         textarea.style.height = 'auto';
         textarea.style.height = Math.min(textarea.scrollHeight, 112) + 'px';
       };
-      textarea.addEventListener('input', resizeInput);
-      textarea.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-          e.preventDefault();
-          handleSendPrompt();
-        }
-      });
+      if (textarea) {
+        textarea.addEventListener('input', resizeInput);
+        textarea.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            handleSendPrompt();
+          }
+        });
+      }
 
       const fileInput = document.getElementById('file-import-input');
       const btnImport = document.getElementById('btn-import-file');
       const exportNameInput = document.getElementById('export-filename-input');
       const importStatusLabel = document.getElementById('import-status-label');
 
-      btnImport.addEventListener('click', () => {
-        fileInput.value = '';
-        fileInput.click();
-      });
+      if (btnImport && fileInput) {
+        btnImport.addEventListener('click', () => {
+          fileInput.value = '';
+          fileInput.click();
+        });
 
-      fileInput.addEventListener('change', (event) => {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
-
-        if (!STATE.isGenerating && typeof window.setActiveAiCharacter === 'function') {
-          window.setActiveAiCharacter('tester', 'Import fichier');
-        }
-
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const textContent = e.target && typeof e.target.result === 'string' ? e.target.result : '';
-          const baseName = file.name.replace(/\.[^/.]+$/, '') || 'page-mobile';
-          if (exportNameInput && !/\.ya?ml$/i.test(file.name)) {
-            exportNameInput.value = `${baseName}.html`;
-          }
-
-          if (/\.ya?ml$/i.test(file.name)) {
-            try { localStorage.setItem('devstudio_gh_apk_yaml_v1', textContent); } catch (_) {}
-            const ghYamlEl = document.getElementById('gh-workflow-yaml');
-            if (ghYamlEl) ghYamlEl.value = textContent;
-          }
-
-          setActiveCodeWorkspace(textContent, /<!doctype\s+html|<html[\s>]/i.test(textContent));
-
-          const lenFormatted = textContent.length.toLocaleString('fr-FR');
-          if (importStatusLabel) {
-            importStatusLabel.textContent = `Chargé : ${file.name} (${lenFormatted} car.)`;
-          }
-          showToast(`Importé dans Code : ${file.name} (${lenFormatted} car.)`, "success");
+        fileInput.addEventListener('change', (event) => {
+          const file = event.target.files && event.target.files[0];
+          if (!file) return;
 
           if (!STATE.isGenerating && typeof window.setActiveAiCharacter === 'function') {
-            setTimeout(() => {
-              if (!STATE.isGenerating) window.setActiveAiCharacter(null);
-            }, 900);
+            window.setActiveAiCharacter('tester', 'Import fichier');
           }
-        };
-        reader.onerror = () => {
-          showToast("Erreur de lecture du fichier", "error");
-          if (!STATE.isGenerating && typeof window.setActiveAiCharacter === 'function') {
-            window.setActiveAiCharacter(null);
-          }
-        };
-        reader.readAsText(file, 'UTF-8');
-      });
 
-      document.getElementById('btn-quick-export-html').addEventListener('click', exportCurrentCodeAsHtml);
-      document.getElementById('btn-download-html').addEventListener('click', () => {
-        const currentCode = getCurrentCodeFromAnySource();
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const textContent = e.target && typeof e.target.result === 'string' ? e.target.result : '';
+            const baseName = file.name.replace(/\.[^/.]+$/, '') || 'page-mobile';
+            if (exportNameInput && !/\.ya?ml$/i.test(file.name)) {
+              exportNameInput.value = `${baseName}.html`;
+            }
+
+            if (/\.ya?ml$/i.test(file.name)) {
+              try { localStorage.setItem('devstudio_gh_apk_yaml_v1', textContent); } catch (_) {}
+              const ghYamlEl = document.getElementById('gh-workflow-yaml');
+              if (ghYamlEl) ghYamlEl.value = textContent;
+            }
+
+            STATE.codeParts = [{ lang: file.name.split('.').pop() || 'html', content: textContent }];
+            renderPartsListUI(STATE.codeParts);
+            setActiveCodeWorkspace(textContent, /<!doctype\s+html|<html[\s>]/i.test(textContent), false);
+
+            const lenFormatted = textContent.length.toLocaleString('fr-FR');
+            if (importStatusLabel) {
+              importStatusLabel.textContent = `Chargé : ${file.name} (${lenFormatted} car.)`;
+            }
+            showToast(`Importé dans Code : ${file.name} (${lenFormatted} car.)`, "success");
+
+            if (!STATE.isGenerating && typeof window.setActiveAiCharacter === 'function') {
+              setTimeout(() => {
+                if (!STATE.isGenerating) window.setActiveAiCharacter(null);
+              }, 900);
+            }
+          };
+          reader.onerror = () => {
+            showToast("Erreur de lecture du fichier", "error");
+            if (!STATE.isGenerating && typeof window.setActiveAiCharacter === 'function') {
+              window.setActiveAiCharacter(null);
+            }
+          };
+          reader.readAsText(file, 'UTF-8');
+        });
+      }
+
+      document.getElementById('btn-quick-export-html')?.addEventListener('click', exportCurrentCodeAsHtml);
+      document.getElementById('btn-download-html')?.addEventListener('click', () => {
+        const currentCode = window.assembleCurrentSessionCode(false) || getCurrentCodeFromAnySource();
         if (!currentCode || !currentCode.trim()) {
           showToast("Aucun code HTML à exporter", "error");
           return;
@@ -3295,27 +3509,30 @@ python3 -m http.server 8080 --bind 0.0.0.0
         }
       });
 
-      document.getElementById('btn-send').addEventListener('click', handleSendPrompt);
-      document.getElementById('btn-stop-generation').addEventListener('click', () => {
+      document.getElementById('btn-send')?.addEventListener('click', handleSendPrompt);
+      document.getElementById('btn-stop-generation')?.addEventListener('click', () => {
         if (STATE.abortController) STATE.abortController.abort();
       });
 
-      document.getElementById('btn-reload-preview').addEventListener('click', () => {
-        const c = getCurrentCodeFromAnySource();
+      document.getElementById('btn-reload-preview')?.addEventListener('click', () => {
+        const c = window.assembleCurrentSessionCode(false) || getCurrentCodeFromAnySource();
         if (c) loadCodeIntoSandbox(c);
       });
-      document.getElementById('btn-copy-preview-code').addEventListener('click', () => {
-        const c = getCurrentCodeFromAnySource();
+      document.getElementById('btn-copy-preview-code')?.addEventListener('click', () => {
+        const c = window.assembleCurrentSessionCode(false) || getCurrentCodeFromAnySource();
         if (c) copyTextToClipboard(c);
       });
-      document.getElementById('btn-autofix-error').addEventListener('click', () => {
-        const errText = document.getElementById('sandbox-error-text').textContent;
+      document.getElementById('btn-autofix-error')?.addEventListener('click', () => {
+        const errText = document.getElementById('sandbox-error-text')?.textContent || '';
         switchTab('chat');
-        document.getElementById('user-input').value = `Corrige cette erreur JS : ${errText}`;
-        handleSendPrompt();
+        const inp = document.getElementById('user-input');
+        if (inp) {
+          inp.value = `Corrige cette erreur JS : ${errText}`;
+          handleSendPrompt();
+        }
       });
 
-      document.getElementById('btn-download-self').addEventListener('click', async () => {
+      document.getElementById('btn-download-self')?.addEventListener('click', async () => {
         if (!STATE.isGenerating && typeof window.setActiveAiCharacter === 'function') {
           window.setActiveAiCharacter('tester', 'Export .html');
         }
@@ -3337,9 +3554,12 @@ python3 -m http.server 8080 --bind 0.0.0.0
 
       window.addEventListener('message', (event) => {
         if (event.data && event.data.type === 'SANDBOX_ERROR') {
-          document.getElementById('sandbox-error-text').textContent = event.data.message;
-          document.getElementById('sandbox-error-bar').classList.remove('hidden');
-          document.getElementById('error-badge').classList.remove('hidden');
+          const txt = document.getElementById('sandbox-error-text');
+          const bar = document.getElementById('sandbox-error-bar');
+          const errBadge = document.getElementById('error-badge');
+          if (txt) txt.textContent = event.data.message;
+          if (bar) bar.classList.remove('hidden');
+          if (errBadge) errBadge.classList.remove('hidden');
         }
       });
     }
@@ -3355,7 +3575,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
           </div>
           <div>
             <h2 class="font-bold text-sm text-white">Nouveau Projet</h2>
-            <p class="text-xs text-slate-400">Village 3D interactif &amp; discussion ici ; code complet centralisé dans l'onglet Code.</p>
+            <p class="text-xs text-slate-400">Génération en plusieurs blocs complets ; fusion automatique au build .APK.</p>
           </div>
         </div>
       `;
@@ -3380,15 +3600,17 @@ python3 -m http.server 8080 --bind 0.0.0.0
       if (viewPreview) viewPreview.classList.toggle('hidden', tabName !== 'preview');
 
       if (tabName === 'code') {
+        const assembled = window.assembleCurrentSessionCode(false) || getCurrentCodeFromAnySource();
         const editor = document.getElementById('code-editor-area');
-        if (editor && STATE.latestHtmlCode && !editor.value.trim()) {
-          editor.value = STATE.latestHtmlCode;
+        if (editor && assembled && !editor.value.trim()) {
+          editor.value = assembled;
         }
-        syncCodeMenuStats(editor ? editor.value : STATE.latestHtmlCode);
+        renderPartsListUI(STATE.codeParts);
+        syncCodeMenuStats(editor ? editor.value : assembled);
       } else if (tabName === 'preview') {
         document.getElementById('error-badge')?.classList.add('hidden');
       }
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     const PROVIDER_ENDPOINTS = {
@@ -3637,23 +3859,15 @@ python3 -m http.server 8080 --bind 0.0.0.0
       return { text, usedModel: model, hitLengthLimit };
     }
 
-    function extractHtmlBlock(markdownText) {
-      const fenceMatch = markdownText.match(/```(?:html)?\s*([\s\S]*?)```/i);
-      const candidate = fenceMatch ? fenceMatch[1].trim() : markdownText.trim();
-      if (candidate.includes('<!DOCTYPE html>') || candidate.includes('<html') || /<(?:div|section|main|script|style|form|button)\b/i.test(candidate)) {
-        return candidate;
-      }
-      return '';
-    }
-
-    function isLikelyTruncatedHtml(htmlCode) {
-      if (!htmlCode || htmlCode.trim().length < 250) return true;
-      const lower = htmlCode.toLowerCase();
-      if (lower.includes('<html') && !lower.includes('</html>')) return true;
-      if (lower.includes('<body') && !lower.includes('</body>')) return true;
+    function isLikelyTruncatedBlock(codeStr) {
+      if (!codeStr || codeStr.trim().length < 120) return true;
+      const lower = codeStr.toLowerCase();
       const openScripts = (lower.match(/<script\b/g) || []).length;
       const closeScripts = (lower.match(/<\/script>/g) || []).length;
-      return openScripts > closeScripts;
+      if (openScripts > closeScripts) return true;
+      const openStyles = (lower.match(/<style\b/g) || []).length;
+      const closeStyles = (lower.match(/<\/style>/g) || []).length;
+      return openStyles > closeStyles;
     }
 
     function mergeCodeContinuation(existingCode, continuationRaw) {
@@ -3675,60 +3889,80 @@ python3 -m http.server 8080 --bind 0.0.0.0
       return `${existingCode}\n${nextPart}`;
     }
 
-    function needsMoreCodeLines(codeStr, lastResObj, currentPrompt, roundIndex) {
-      const lines = String(codeStr || '').split('\n').length;
-      const wantsManyLines = /\b([4-9]\d{3}|\d{5,})\s*lignes?\b|plus de 4\s*000|4000\+/i.test(String(currentPrompt || ''));
-      if (lastResObj && lastResObj.hitLengthLimit) return true;
-      if (isLikelyTruncatedHtml(codeStr)) return true;
-      if (wantsManyLines && lines < 4000 && roundIndex < 6) return true;
-      return false;
-    }
+    async function generateMultiBlockCodeWithAutoContinue(agentCfg, sysPrompt, initialUserPrompt, signal, onProgress, maxTokensPerPass = 16384) {
+      const partSpecs = [
+        { idx: 1, label: 'Partie 1/3 : Structure HTML & CSS', focus: 'Écris la structure HTML complète, la mise en page responsive, les composants d’interface et tout le CSS/styles.' },
+        { idx: 2, label: 'Partie 2/3 : Données, Stockage & Logique Métier', focus: 'Écris l’état de l’application, la persistance localStorage/IndexedDB, les calculs/logique métier et la gestion d’erreurs (try/catch).' },
+        { idx: 3, label: 'Partie 3/3 : Rendu UI, Événements & Initialisation', focus: 'Écris le rendu dynamique du DOM, les branchements d’événements sécurisés (vérifiant que chaque élément existe avant addEventListener) et l’initialisation complète au démarrage.' }
+      ];
 
-    async function generateLongCodeWithAutoContinue(agentCfg, sysPrompt, initialUserPrompt, signal, onProgress, maxTokensPerPass = 16384) {
-      let firstRes = await callDirectAPI(agentCfg, sysPrompt, initialUserPrompt, signal, maxTokensPerPass);
-      let combinedText = firstRes.text;
-      let codeBody = extractHtmlBlock(combinedText);
+      const collectedParts = [];
+      const narrativeSections = [];
+      let firstModel = agentCfg;
+      let lastResObj = null;
 
-      if (!codeBody) {
-        return { text: combinedText, code: '', usedModel: firstRes.usedModel, rounds: 1, lastRes: firstRes };
-      }
-
-      let round = 1;
-      const maxRounds = 7;
-      let lastRes = firstRes;
-
-      while (round < maxRounds && needsMoreCodeLines(codeBody, lastRes, initialUserPrompt, round)) {
-        round++;
-        const currentLineCount = codeBody.split('\n').length;
+      for (let p = 0; p < partSpecs.length; p++) {
+        const spec = partSpecs[p];
         if (typeof onProgress === 'function') {
-          onProgress(round, currentLineCount);
+          onProgress(spec.idx, partSpecs.length, spec.label, 0);
         }
 
-        const contPrompt = [
-          `Continue exactement là où le code s'est arrêté (déjà ${currentLineCount} lignes écrites).`,
-          `Demande initiale : ${initialUserPrompt}`,
-          `Ne répète pas le début déjà écrit ; poursuis directement la suite du code complet et cohérent jusqu'à achèvement sans aucun raccourci ni placeholder.`,
-          `Voici les 120 dernières lignes actuelles pour raccorder proprement :\n${codeBody.split('\n').slice(-120).join('\n')}`
-        ].join('\n\n');
+        const previousSummary = collectedParts
+          .map((blk, i) => `Bloc ${i + 1} déjà écrit (${blk.content.split('\n').length} lignes) : ${blk.content.slice(-350)}`)
+          .join('\n\n');
 
-        lastRes = await callDirectAPI(
+        const partPrompt = [
+          initialUserPrompt,
+          `Tu dois maintenant écrire **${spec.label}** en un bloc de code complet (\`\`\`html ... \`\`\`), sans raccourci, sans \`// TODO\` et sans \`...\`.`,
+          spec.focus,
+          previousSummary ? `Rappel des blocs précédents pour garder des IDs/fonctions 100% cohérents :\n${previousSummary}` : ''
+        ].filter(Boolean).join('\n\n');
+
+        let resPart = await callDirectAPI(
           agentCfg,
-          "Tu es un développeur senior. Poursuis le code exactement à la suite, sans répéter ce qui précède, de façon complète, détaillée et sans raccourci.",
-          contPrompt,
+          `${sysPrompt}\nTu génères l'application en plusieurs blocs complets. Écris ${spec.label} entièrement dans un seul bloc \`\`\`html ... \`\`\`.`,
+          partPrompt,
           signal,
           maxTokensPerPass
         );
 
-        codeBody = mergeCodeContinuation(codeBody, lastRes.text);
-        combinedText = `\`\`\`html\n${codeBody}\n\`\`\``;
+        if (p === 0) firstModel = resPart.usedModel;
+        lastResObj = resPart;
+
+        let blocks = extractAllCodeBlocks(resPart.text);
+        let blockCode = blocks.length > 0 ? blocks.map(b => b.content).join('\n\n') : resPart.text.replace(/^```[a-zA-Z0-9_-]*\s*/i, '').replace(/\s*```$/i, '').trim();
+        let notePart = resPart.text.replace(/```[\s\S]*?```/g, '').trim();
+
+        let subRound = 1;
+        while (subRound < 3 && (resPart.hitLengthLimit || isLikelyTruncatedBlock(blockCode))) {
+          subRound++;
+          const lineCnt = blockCode.split('\n').length;
+          if (typeof onProgress === 'function') {
+            onProgress(spec.idx, partSpecs.length, `${spec.label} (suite ${subRound})`, lineCnt);
+          }
+
+          resPart = await callDirectAPI(
+            agentCfg,
+            "Tu es un développeur senior. Poursuis exactement ce bloc de code là où il s'est arrêté, sans répéter ce qui précède et sans raccourci.",
+            `Poursuis ${spec.label} (${lineCnt} lignes déjà écrites) :\n${blockCode.split('\n').slice(-100).join('\n')}`,
+            signal,
+            maxTokensPerPass
+          );
+          lastResObj = resPart;
+          blockCode = mergeCodeContinuation(blockCode, resPart.text);
+        }
+
+        collectedParts.push({ lang: 'html', content: blockCode });
+        narrativeSections.push(`### ${spec.label}\n${notePart ? notePart + '\n' : ''}\`\`\`html\n${blockCode}\n\`\`\``);
       }
 
+      const assembledHtml = assembleFullHtmlFromParts(collectedParts);
       return {
-        text: combinedText,
-        code: codeBody,
-        usedModel: firstRes.usedModel,
-        rounds: round,
-        lastRes
+        text: narrativeSections.join('\n\n'),
+        parts: collectedParts,
+        assembledCode: assembledHtml,
+        usedModel: firstModel,
+        lastRes: lastResObj
       };
     }
 
@@ -3783,16 +4017,16 @@ python3 -m http.server 8080 --bind 0.0.0.0
         };
       }
       return {
-        chefOrderSys: "Tu es le Chef de Projet. Donne un ordre de build concis (4 puces max) exigeant un fichier HTML autonome complet, avec CSS détaillé et JS modulaire fonctionnel, sans `alert()`/`confirm()` natifs et sans code placeholder.",
-        auditorSys: "Tu es l'Auditeur code. Donne en 3 puces courtes les exigences critiques : persistance `localStorage`, gestion d'erreurs `try/catch`, responsive mobile et complétude de toutes les fonctions.",
-        assemblerSys: "Tu es l'Assembleur code. Tu dois produire l'intégralité du code en un seul jet continu et détaillé dans un unique bloc ```html ... ```. Règles strictes : ne fais jamais de version simplifiée ou de démo courte, n'écris jamais `// TODO` ou `... à compléter`, implémente chaque écran, module et fonction entièrement avant de fermer `</html>`.",
-        chefReviewSys: "Tu es le Chef de Projet. Valide le livrable en 2-3 puces courtes et indique la **Marche à suivre**."
+        chefOrderSys: "Tu es le Chef de Projet. Donne un ordre de build concis (4 puces max) exigeant une application complète générée en 3 blocs modulaires (HTML/CSS, logique/stockage, UI/événements) sans raccourci, sans `// TODO` et avec garde-fous DOM (`if (el)`).",
+        auditorSys: "Tu es l'Auditeur code. Donne en 3 puces courtes les exigences critiques : persistance `localStorage`, gestion d'erreurs `try/catch`, vérification d'existence avant `addEventListener`, responsive mobile et complétude de chaque bloc.",
+        assemblerSys: "Tu es l'Assembleur code. Tu produis l'application en plusieurs blocs complets (Partie 1 HTML/CSS, Partie 2 logique/données, Partie 3 UI/événements/init) sans aucun raccourci ni placeholder, afin que leur assemblage donne un code HTML complet et exécutable pour le build .APK.",
+        chefReviewSys: "Tu es le Chef de Projet. Valide le livrable multi-blocs et l'assemblage .APK en 2-3 puces courtes et indique la **Marche à suivre**."
       };
     }
 
     async function handleSendPrompt() {
       const inputEl = document.getElementById('user-input');
-      const prompt = inputEl.value.trim();
+      const prompt = inputEl ? inputEl.value.trim() : '';
       if (!prompt || STATE.isGenerating) return;
 
       const currentMode = window.STUDIO_MODE || 'code';
@@ -3805,6 +4039,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
           id: Date.now().toString(),
           title: prompt.slice(0, 40) + (prompt.length > 40 ? '...' : ''),
           htmlCode: '',
+          codeParts: [],
           messages: []
         };
         STATE.sessions.unshift(newSession);
@@ -3816,8 +4051,10 @@ python3 -m http.server 8080 --bind 0.0.0.0
       saveState();
 
       appendUserMessage(prompt);
-      inputEl.value = '';
-      inputEl.style.height = 'auto';
+      if (inputEl) {
+        inputEl.value = '';
+        inputEl.style.height = 'auto';
+      }
 
       STATE.isGenerating = true;
       STATE.abortController = new AbortController();
@@ -3826,22 +4063,22 @@ python3 -m http.server 8080 --bind 0.0.0.0
       const pipelineBar = document.getElementById('pipeline-status');
       const pipelineText = document.getElementById('pipeline-status-text');
       const btnSend = document.getElementById('btn-send');
-      pipelineBar.classList.remove('hidden');
-      btnSend.disabled = true;
+      if (pipelineBar) pipelineBar.classList.remove('hidden');
+      if (btnSend) btnSend.disabled = true;
 
       const currentCodeNow = getCurrentCodeFromAnySource();
       const codeHint = (currentMode === 'code' && currentCodeNow)
-        ? `HTML actuel: ${currentCodeNow.split('\n').length} lignes (${currentCodeNow.length} car.)\n`
+        ? `HTML actuel assemblé: ${currentCodeNow.split('\n').length} lignes (${currentCodeNow.length} car.)\n`
         : '';
       const compactOrderInput = `${codeHint}Demande: ${prompt}`;
 
       const collabCard = createCollaborationCard(STATE.debateMode);
-      document.getElementById('chat-messages').appendChild(collabCard.root);
+      document.getElementById('chat-messages')?.appendChild(collabCard.root);
       scrollToBottom();
 
       try {
         const cfg1 = STATE.settings.agents.agent1;
-        pipelineText.textContent = `1/4 : Chef Gemini (ordre compact + retry)...`;
+        if (pipelineText) pipelineText.textContent = `1/4 : Chef Gemini (ordre compact + retry)...`;
         if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter('architect', 'Ordre Chef');
         updateStepUI(collabCard.step1, 'running', 'Direct');
 
@@ -3851,67 +4088,73 @@ python3 -m http.server 8080 --bind 0.0.0.0
 
         if (!STATE.debateMode) {
           let finalText = res1.text;
-          let extracted = currentMode === 'code' ? extractHtmlBlock(finalText) : '';
-          let roundsUsed = 1;
+          let assembledHtml = '';
+          let partsCount = 0;
 
           if (currentMode === 'code') {
-            if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter('assembler', 'Forge complète');
-            const longGen = await generateLongCodeWithAutoContinue(
+            if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter('assembler', 'Multi-blocs');
+            const multiGen = await generateMultiBlockCodeWithAutoContinue(
               cfg1,
-              `${modePrompts.chefOrderSys}\nÉcris le code complet et détaillé en un seul jet dans un bloc \`\`\`html ... \`\`\`, sans raccourci ni placeholder.`,
+              modePrompts.chefOrderSys,
               `Demande: ${prompt}\nDirective:\n${res1.text}`,
               signal,
-              (roundIdx, lineCnt) => {
-                pipelineText.textContent = `Chef : suite automatique #${roundIdx} (${lineCnt.toLocaleString('fr-FR')} lignes)...`;
+              (partIdx, totalParts, partLabel, lineCnt) => {
+                if (pipelineText) {
+                  pipelineText.textContent = lineCnt
+                    ? `Chef : ${partLabel} (${lineCnt.toLocaleString('fr-FR')} lignes)...`
+                    : `Chef : ${partLabel} (${partIdx}/${totalParts})...`;
+                }
                 if (typeof window.setActiveAiCharacter === 'function') {
-                  window.setActiveAiCharacter('assembler', `Suite #${roundIdx} (${lineCnt}L)`);
+                  window.setActiveAiCharacter('assembler', `Bloc ${partIdx}/${totalParts}`);
                 }
               },
               16384
             );
-            roundsUsed = longGen.rounds;
-            if (longGen.code) {
-              extracted = longGen.code;
-              finalText = longGen.text;
-            }
+            STATE.codeParts = multiGen.parts;
+            partsCount = multiGen.parts.length;
+            assembledHtml = multiGen.assembledCode;
+            finalText = multiGen.text;
           }
 
-          if (currentMode === 'code' && extracted) {
+          if (currentMode === 'code' && assembledHtml) {
             if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter('tester', 'Check sandbox');
-            pipelineText.textContent = `Testeur QA : vérification sandbox (${extracted.split('\n').length.toLocaleString('fr-FR')} lignes)...`;
-            const runtimeErr = await runSandboxProbe(extracted);
+            if (pipelineText) pipelineText.textContent = `Testeur QA : vérification sandbox du code assemblé (${assembledHtml.split('\n').length.toLocaleString('fr-FR')} lignes)...`;
+            const runtimeErr = await runSandboxProbe(assembledHtml);
             if (runtimeErr) {
               if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter('tester', 'Auto-fix JS');
               const fix = await callDirectAPI(
                 cfg1,
                 modePrompts.chefOrderSys,
-                `Corrige cette erreur JS (${runtimeErr}) dans ce HTML et renvoie le bloc \`\`\`html complet:\n${extracted.slice(-3000)}`,
+                `Corrige cette erreur JS (${runtimeErr}) dans ce code assemblé et renvoie le bloc \`\`\`html corrigé:\n${assembledHtml.slice(-3000)}`,
                 signal,
                 16384
               );
-              const fixedHtml = extractHtmlBlock(fix.text);
-              if (fixedHtml && !isLikelyTruncatedHtml(fixedHtml)) {
-                extracted = fixedHtml;
-                finalText = fix.text;
+              const fixedBlocks = extractAllCodeBlocks(fix.text);
+              if (fixedBlocks.length > 0 && !isLikelyTruncatedBlock(fixedBlocks[0].content)) {
+                STATE.codeParts.push(fixedBlocks[0]);
+                assembledHtml = assembleFullHtmlFromParts(STATE.codeParts);
+                finalText = `${finalText}\n\n${fix.text}`;
               }
             }
-            session.htmlCode = extracted;
-            setActiveCodeWorkspace(extracted, true);
+            session.htmlCode = assembledHtml;
+            session.codeParts = STATE.codeParts.slice();
+            renderPartsListUI(STATE.codeParts);
+            setActiveCodeWorkspace(assembledHtml, true, false);
           }
 
           if (currentMode === 'image' && typeof window.renderDirectGenerationResult === 'function') {
             window.renderDirectGenerationResult(prompt, finalText);
           }
 
-          const metaInfo = currentMode === 'code' && extracted
-            ? `\n\n> **Code livré dans l'Atelier Code :** ${extracted.split('\n').length.toLocaleString('fr-FR')} lignes (${roundsUsed} passe(s)).`
+          const metaInfo = currentMode === 'code' && assembledHtml
+            ? `\n\n> **${partsCount} bloc(s) générés et assemblés :** ${assembledHtml.split('\n').length.toLocaleString('fr-FR')} lignes prêtes pour l'APK.`
             : '';
           session.messages.push({ role: 'assistant', content: finalText + metaInfo, mode: currentMode, userPrompt: prompt, pipeline: { step1: res1 } });
           saveState();
           renderFinalOutput(collabCard.finalContainer, finalText + metaInfo, { mode: currentMode, userPrompt: prompt });
         } else {
           const cfg2 = STATE.settings.agents.agent2;
-          pipelineText.textContent = `2/4 : Auditeur (débat sur l'ordre)...`;
+          if (pipelineText) pipelineText.textContent = `2/4 : Auditeur (débat sur l'ordre)...`;
           if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter('auditor', 'Débat audit');
           updateStepUI(collabCard.step2, 'running', 'Direct');
 
@@ -3936,8 +4179,8 @@ python3 -m http.server 8080 --bind 0.0.0.0
           updateStepUI(collabCard.step2, 'done', res2.usedModel, buildStepBodyMarkdown(res2.text, fb2), Boolean(fb2));
 
           const cfg3 = STATE.settings.agents.agent3;
-          pipelineText.textContent = `3/4 : Assembleur (réponse audit & génération complète)...`;
-          if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter('assembler', 'Build & réponse');
+          if (pipelineText) pipelineText.textContent = `3/4 : Assembleur (génération multi-blocs)...`;
+          if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter('assembler', 'Multi-blocs');
           updateStepUI(collabCard.step3, 'running', 'Direct');
 
           const assembleUserPrompt = `Demande: ${prompt}\nOrdre Chef:\n${res1.text.slice(0, 800)}\nRéponse Auditeur:\n${res2.text.slice(0, 650)}`;
@@ -3946,31 +4189,36 @@ python3 -m http.server 8080 --bind 0.0.0.0
           let fallbackErrors3 = [];
           let geminiError3 = '';
           let probeNotes = '';
-          let roundsCount = 1;
+          let totalPartsBuilt = 0;
 
           if (currentMode === 'code') {
-            const longRes = await generateLongCodeWithAutoContinue(
+            const multiRes = await generateMultiBlockCodeWithAutoContinue(
               cfg3,
               modePrompts.assemblerSys,
               assembleUserPrompt,
               signal,
-              (roundIdx, lineCnt) => {
-                pipelineText.textContent = `3/4 : Assembleur — suite automatique #${roundIdx} (${lineCnt.toLocaleString('fr-FR')} lignes)...`;
+              (partIdx, totalParts, partLabel, lineCnt) => {
+                if (pipelineText) {
+                  pipelineText.textContent = lineCnt
+                    ? `3/4 : Assembleur — ${partLabel} (${lineCnt.toLocaleString('fr-FR')} lignes)...`
+                    : `3/4 : Assembleur — ${partLabel} (${partIdx}/${totalParts})...`;
+                }
                 if (typeof window.setActiveAiCharacter === 'function') {
-                  window.setActiveAiCharacter('assembler', `Suite #${roundIdx} (${lineCnt}L)`);
+                  window.setActiveAiCharacter('assembler', `Bloc ${partIdx}/${totalParts}`);
                 }
               },
               16384
             );
-            assemblerText = longRes.text;
-            usedModel3 = longRes.usedModel;
-            roundsCount = longRes.rounds;
-            fallbackErrors3 = longRes.lastRes?.fallbackErrors || [];
-            geminiError3 = longRes.lastRes?.geminiError || '';
+            assemblerText = multiRes.text;
+            usedModel3 = multiRes.usedModel;
+            fallbackErrors3 = multiRes.lastRes?.fallbackErrors || [];
+            geminiError3 = multiRes.lastRes?.geminiError || '';
+            STATE.codeParts = multiRes.parts;
+            totalPartsBuilt = multiRes.parts.length;
 
-            let candidateHtml = longRes.code || extractHtmlBlock(assemblerText);
+            let candidateHtml = multiRes.assembledCode;
             if (candidateHtml) {
-              pipelineText.textContent = `3b/4 : Testeur QA (check sandbox)...`;
+              if (pipelineText) pipelineText.textContent = `3b/4 : Testeur QA (check sandbox)...`;
               if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter('tester', 'Check sandbox');
 
               const runtimeErr = await runSandboxProbe(candidateHtml);
@@ -3979,22 +4227,26 @@ python3 -m http.server 8080 --bind 0.0.0.0
                 const fix = await callDirectAPI(
                   cfg3,
                   modePrompts.assemblerSys,
-                  `Corrige cette erreur JS (${runtimeErr}) dans ce HTML et renvoie le bloc \`\`\`html complet:\n${candidateHtml.slice(-3000)}`,
+                  `Corrige cette erreur JS (${runtimeErr}) dans ce HTML assemblé et renvoie un bloc \`\`\`html corrigé:\n${candidateHtml.slice(-3000)}`,
                   signal,
                   16384
                 );
-                const fixedHtml = extractHtmlBlock(fix.text);
-                if (fixedHtml && !isLikelyTruncatedHtml(fixedHtml)) {
-                  candidateHtml = fixedHtml;
-                  assemblerText = fix.text;
+                const fixedBlocks = extractAllCodeBlocks(fix.text);
+                if (fixedBlocks.length > 0 && !isLikelyTruncatedBlock(fixedBlocks[0].content)) {
+                  STATE.codeParts.push(fixedBlocks[0]);
+                  totalPartsBuilt = STATE.codeParts.length;
+                  candidateHtml = assembleFullHtmlFromParts(STATE.codeParts);
+                  assemblerText = `${assemblerText}\n\n${fix.text}`;
                   probeNotes += ` | Auto-fix QA: ${runtimeErr}`;
                 }
               } else {
-                probeNotes += ` | Sandbox OK (${candidateHtml.split('\n').length.toLocaleString('fr-FR')} lignes, ${roundsCount} passe(s))`;
+                probeNotes += ` | Sandbox OK (${totalPartsBuilt} blocs assemblés, ${candidateHtml.split('\n').length.toLocaleString('fr-FR')} lignes)`;
               }
 
               session.htmlCode = candidateHtml;
-              setActiveCodeWorkspace(candidateHtml, true);
+              session.codeParts = STATE.codeParts.slice();
+              renderPartsListUI(STATE.codeParts);
+              setActiveCodeWorkspace(candidateHtml, true, false);
             }
           } else {
             const res3 = await callDirectAPI(cfg3, modePrompts.assemblerSys, assembleUserPrompt, signal, 8192);
@@ -4012,16 +4264,16 @@ python3 -m http.server 8080 --bind 0.0.0.0
           };
           const fb3 = formatFallbackDetail(res3Obj);
           const totalLinesBuilt = STATE.latestHtmlCode ? STATE.latestHtmlCode.split('\n').length : 0;
-          const assemblerSummary = `Réponse à l'audit intégrée${probeNotes}${totalLinesBuilt ? ` • ${totalLinesBuilt.toLocaleString('fr-FR')} lignes dans l'éditeur` : ''}.\n\n${assemblerText.replace(/```html[\s\S]*?```/gi, '[Code HTML envoyé vers le menu Code]').slice(0, 700)}`;
+          const assemblerSummary = `Réponse à l'audit intégrée${probeNotes}${totalLinesBuilt ? ` • ${totalLinesBuilt.toLocaleString('fr-FR')} lignes assemblées` : ''}.\n\n${assemblerText.replace(/```html[\s\S]*?```/gi, '[Bloc de code envoyé vers l\'Atelier Code]').slice(0, 700)}`;
           updateStepUI(collabCard.step3, 'done', usedModel3, buildStepBodyMarkdown(assemblerSummary, fb3), Boolean(fb3));
 
-          pipelineText.textContent = `4/4 : Chef Gemini (validation & suite)...`;
+          if (pipelineText) pipelineText.textContent = `4/4 : Chef Gemini (validation & suite)...`;
           if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter('architect', 'Validation Chef');
           updateStepUI(collabCard.step4, 'running', 'Direct');
 
           let chefValidation = '';
           let res4 = null;
-          const buildSnippet = assemblerText.replace(/```html[\s\S]*?```/gi, `[Code de ${totalLinesBuilt.toLocaleString('fr-FR')} lignes livré dans le menu Code]`).slice(0, 700);
+          const buildSnippet = assemblerText.replace(/```html[\s\S]*?```/gi, `[${totalPartsBuilt} bloc(s) / ${totalLinesBuilt.toLocaleString('fr-FR')} lignes assemblées dans le menu Code]`).slice(0, 700);
           try {
             res4 = await callDirectAPI(
               cfg1,
@@ -4035,7 +4287,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
             updateStepUI(collabCard.step4, 'done', res4.usedModel, buildStepBodyMarkdown(chefValidation, fb4), Boolean(fb4));
           } catch (err) {
             if (err.name === 'AbortError') throw err;
-            chefValidation = `Validation Chef en repli (${err.message || 'quota/réseau'}). Build prêt dans l'onglet Code.`;
+            chefValidation = `Validation Chef en repli (${err.message || 'quota/réseau'}). Code assemblé prêt dans l'onglet Code.`;
             updateStepUI(collabCard.step4, 'done', 'Repli Chef', chefValidation, true);
           }
 
@@ -4069,16 +4321,17 @@ python3 -m http.server 8080 --bind 0.0.0.0
       } finally {
         STATE.isGenerating = false;
         STATE.abortController = null;
-        pipelineBar.classList.add('hidden');
-        btnSend.disabled = false;
+        if (pipelineBar) pipelineBar.classList.add('hidden');
+        if (btnSend) btnSend.disabled = false;
         if (typeof window.setActiveAiCharacter === 'function') window.setActiveAiCharacter(null);
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
         scrollToBottom();
       }
     }
 
     function appendUserMessage(text) {
       const container = document.getElementById('chat-messages');
+      if (!container) return;
       const div = document.createElement('div');
       div.className = 'flex justify-end';
       div.innerHTML = `<div class="max-w-[85%] sm:max-w-2xl px-4 py-3 rounded-2xl rounded-br-sm bg-studio-accent text-white text-xs sm:text-sm shadow-md whitespace-pre-wrap leading-relaxed">${escapeHtml(text)}</div>`;
@@ -4110,9 +4363,11 @@ python3 -m http.server 8080 --bind 0.0.0.0
         const header = item.querySelector('.step-header');
         const body = item.querySelector('.step-body');
         const chevron = item.querySelector('[data-lucide="chevron-down"]');
-        header.addEventListener('click', () => {
-          body.classList.toggle('hidden');
-          chevron.style.transform = body.classList.contains('hidden') ? '' : 'rotate(180deg)';
+        header?.addEventListener('click', () => {
+          body?.classList.toggle('hidden');
+          if (chevron && body) {
+            chevron.style.transform = body.classList.contains('hidden') ? '' : 'rotate(180deg)';
+          }
         });
         return item;
       };
@@ -4136,7 +4391,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
 
       root.appendChild(stepsBox);
       root.appendChild(finalContainer);
-      setTimeout(() => lucide.createIcons(), 0);
+      setTimeout(() => { if (window.lucide) lucide.createIcons(); }, 0);
       return { root, step1, step2, step3, step4, finalContainer };
     }
 
@@ -4145,16 +4400,18 @@ python3 -m http.server 8080 --bind 0.0.0.0
       const tag = stepEl.querySelector('.step-model-tag');
       const body = stepEl.querySelector('.step-body');
       const chevron = stepEl.querySelector('[data-lucide="chevron-down"]');
-      if (status === 'running') {
+      if (status === 'running' && tag) {
         tag.textContent = `En cours (${modelName || '...'})`;
         tag.className = 'step-model-tag text-[10px] px-1.5 py-0.5 rounded bg-studio-accent/20 text-red-300 font-semibold truncate';
       } else if (status === 'done') {
-        tag.textContent = modelName || 'OK';
-        tag.title = modelName || 'OK';
-        tag.className = hasError
-          ? 'step-model-tag text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/40 truncate'
-          : 'step-model-tag text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 truncate';
-        if (content) {
+        if (tag) {
+          tag.textContent = modelName || 'OK';
+          tag.title = modelName || 'OK';
+          tag.className = hasError
+            ? 'step-model-tag text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/40 truncate'
+            : 'step-model-tag text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 truncate';
+        }
+        if (content && body && window.marked) {
           body.innerHTML = marked.parse(content);
           if (hasError) {
             body.classList.remove('hidden');
@@ -4165,57 +4422,37 @@ python3 -m http.server 8080 --bind 0.0.0.0
     }
 
     function renderFinalOutput(container, markdownText, meta = {}) {
-      const htmlBlocks = [];
+      if (!container) return;
+      const blocksFound = extractAllCodeBlocks(markdownText);
       const textWithoutCode = String(markdownText || '').replace(/```([a-zA-Z0-9_-]*)\s*([\s\S]*?)```/g, (_, lang, code) => {
         const cleanCode = code.trim();
-        const isHtml = (lang || '').toLowerCase() === 'html' || cleanCode.includes('<!DOCTYPE html>') || cleanCode.includes('<html');
-        htmlBlocks.push({ lang: lang || 'code', code: cleanCode, isHtml });
         const lineCount = cleanCode.split('\n').length;
-        return `\n> **Code (${lang || 'bloc'} • ${lineCount.toLocaleString('fr-FR')} lignes) envoyé dans le menu \`Code\`** — utilisez le bouton ci-dessous pour l'ouvrir ou le tester.\n`;
+        return `\n> **Bloc de code (${lang || 'html'} • ${lineCount.toLocaleString('fr-FR')} lignes) enregistré pour l'assemblage .APK** — retrouvez chaque bloc et le code fusionné dans le menu \`Code\`.\n`;
       });
 
-      container.innerHTML = `<div class="prose-studio">${marked.parse(textWithoutCode)}</div>`;
+      container.innerHTML = `<div class="prose-studio">${window.marked ? marked.parse(textWithoutCode) : escapeHtml(textWithoutCode)}</div>`;
 
-      const snippetsList = document.getElementById('code-snippets-list');
-      if (htmlBlocks.length > 0) {
-        const primaryBlock = htmlBlocks.find(b => b.isHtml) || htmlBlocks[0];
-        setActiveCodeWorkspace(primaryBlock.code, primaryBlock.isHtml);
+      if (blocksFound.length > 0) {
+        const mergedCode = blocksFound.length > 1 ? assembleFullHtmlFromParts(blocksFound) : blocksFound[0].content;
+        STATE.codeParts = blocksFound;
+        renderPartsListUI(STATE.codeParts);
+        setActiveCodeWorkspace(mergedCode, true, false);
 
-        if (snippetsList) {
-          snippetsList.innerHTML = htmlBlocks.map((b, idx) => {
-            const bLines = b.code.split('\n').length;
-            const previewSlice = b.code.length > 50000
-              ? `${b.code.slice(0, 50000)}\n/* ... [${(b.code.length - 50000).toLocaleString('fr-FR')} caractères supplémentaires dans l'éditeur principal ci-dessus] ... */`
-              : b.code;
-            return `
-              <div class="mb-3 last:mb-0">
-                <div class="text-[11px] font-mono text-emerald-300 mb-1">Extrait #${idx + 1} (${escapeHtml(b.lang)} • ${bLines.toLocaleString('fr-FR')} lignes)</div>
-                <pre><code>${escapeHtml(previewSlice)}</code></pre>
-              </div>
-            `;
-          }).join('');
-          snippetsList.querySelectorAll('pre code').forEach((blk) => {
-            if (blk.textContent.length < 35000) {
-              hljs.highlightElement(blk);
-            }
-          });
-        }
-
-        const totalLines = primaryBlock.code.split('\n').length;
+        const totalLines = mergedCode.split('\n').length;
         const codeBar = document.createElement('div');
         codeBar.className = 'mt-3 pt-2.5 border-t border-studio-border/60 flex flex-wrap items-center justify-between gap-2 text-[11px]';
         codeBar.innerHTML = `
-          <span class="text-emerald-300 font-medium">Code prêt (${totalLines.toLocaleString('fr-FR')} lignes • ${primaryBlock.code.length.toLocaleString('fr-FR')} car.)</span>
+          <span class="text-emerald-300 font-medium">${blocksFound.length} bloc(s) assemblés (${totalLines.toLocaleString('fr-FR')} lignes • ${mergedCode.length.toLocaleString('fr-FR')} car.)</span>
           <div class="flex items-center gap-1.5">
             <button type="button" class="btn-go-code px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center gap-1 transition">
               <i data-lucide="file-code-2" class="w-3.5 h-3.5"></i> Ouvrir le menu Code
             </button>
-            ${primaryBlock.isHtml ? `<button type="button" class="btn-go-preview px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-slate-700 text-white font-semibold flex items-center gap-1 transition"><i data-lucide="play" class="w-3.5 h-3.5"></i> Preview</button>` : ''}
+            <button type="button" class="btn-go-preview px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-slate-700 text-white font-semibold flex items-center gap-1 transition"><i data-lucide="play" class="w-3.5 h-3.5"></i> Preview</button>
           </div>
         `;
-        codeBar.querySelector('.btn-go-code').addEventListener('click', () => switchTab('code'));
+        codeBar.querySelector('.btn-go-code')?.addEventListener('click', () => switchTab('code'));
         codeBar.querySelector('.btn-go-preview')?.addEventListener('click', () => {
-          loadCodeIntoSandbox(primaryBlock.code);
+          loadCodeIntoSandbox(mergedCode);
           switchTab('preview');
         });
         container.appendChild(codeBar);
@@ -4230,11 +4467,11 @@ python3 -m http.server 8080 --bind 0.0.0.0
             <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Passer en Build Code
           </button>
         `;
-        archBar.querySelector('.btn-switch-to-code').addEventListener('click', () => {
+        archBar.querySelector('.btn-switch-to-code')?.addEventListener('click', () => {
           if (typeof window.setStudioMode === 'function') window.setStudioMode('code');
           const inputEl = document.getElementById('user-input');
           if (inputEl && !inputEl.value.trim()) {
-            const baseReq = meta.userPrompt ? `Exécute l'ordre validé en HTML complet : ${meta.userPrompt}` : 'Exécute le dernier ordre validé en HTML complet.';
+            const baseReq = meta.userPrompt ? `Exécute l'ordre validé en plusieurs blocs complets : ${meta.userPrompt}` : 'Exécute le dernier ordre validé en plusieurs blocs complets.';
             inputEl.value = baseReq;
             inputEl.style.height = 'auto';
             inputEl.style.height = Math.min(inputEl.scrollHeight, 112) + 'px';
@@ -4254,11 +4491,11 @@ python3 -m http.server 8080 --bind 0.0.0.0
             <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Télécharger PDF
           </button>
         `;
-        pdfBar.querySelector('.btn-export-pdf').addEventListener('click', () => window.exportGenerationPdf());
+        pdfBar.querySelector('.btn-export-pdf')?.addEventListener('click', () => window.exportGenerationPdf());
         container.appendChild(pdfBar);
       }
 
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function loadCodeIntoSandbox(htmlCode) {
@@ -4267,11 +4504,12 @@ python3 -m http.server 8080 --bind 0.0.0.0
       const badge = document.getElementById('preview-badge');
       const sourceTag = document.getElementById('preview-source-tag');
       const errorBar = document.getElementById('sandbox-error-bar');
+      if (!iframe) return;
 
-      errorBar.classList.add('hidden');
-      emptyState.classList.add('hidden');
-      badge.classList.remove('hidden');
-      sourceTag.textContent = 'Prêt (' + Math.round(htmlCode.length / 1024 * 10) / 10 + ' Ko)';
+      if (errorBar) errorBar.classList.add('hidden');
+      if (emptyState) emptyState.classList.add('hidden');
+      if (badge) badge.classList.remove('hidden');
+      if (sourceTag) sourceTag.textContent = 'Prêt (' + Math.round(htmlCode.length / 1024 * 10) / 10 + ' Ko)';
 
       const errorInterceptorScript = `<script>window.onerror=function(m,u,l){window.parent.postMessage({type:'SANDBOX_ERROR',message:m+' (Ligne '+l+')'},'*');return false;};<\/script>`;
       iframe.srcdoc = window.injectSandboxGuard(htmlCode, errorInterceptorScript);
@@ -4279,6 +4517,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
 
     function renderSessionsList() {
       const list = document.getElementById('history-list');
+      if (!list) return;
       if (STATE.sessions.length === 0) {
         list.innerHTML = `<p class="text-slate-400 text-center py-6">Aucun projet sauvegardé.</p>`;
         return;
@@ -4294,7 +4533,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
             <div class="font-semibold truncate">${escapeHtml(session.title)}</div>
             <div class="text-[10px] text-slate-400 mt-0.5">${session.messages.length} messages</div>
           </div>
-          <button class="btn-del-session p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-400" title="Supprimer">
+          <button type="button" class="btn-del-session p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-400" title="Supprimer">
             <i data-lucide="trash-2" class="w-4 h-4"></i>
           </button>
         `;
@@ -4310,7 +4549,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
         });
         list.appendChild(row);
       });
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     async function loadSession(sessionId) {
@@ -4318,7 +4557,9 @@ python3 -m http.server 8080 --bind 0.0.0.0
       if (!session) return;
       STATE.currentSessionId = session.id;
       const container = document.getElementById('chat-messages');
-      container.innerHTML = '';
+      if (container) container.innerHTML = '';
+
+      STATE.codeParts = Array.isArray(session.codeParts) ? session.codeParts.slice() : [];
       let restoredHtml = session.htmlCode || '';
 
       if (!restoredHtml) {
@@ -4348,16 +4589,18 @@ python3 -m http.server 8080 --bind 0.0.0.0
             updateStepUI(card.step4, 'done', msg.pipeline.step4.usedModel, buildStepBodyMarkdown(msg.pipeline.step4.text || "OK", fb4), Boolean(fb4));
           }
           renderFinalOutput(card.finalContainer, msg.content, { mode: msg.mode, userPrompt: msg.userPrompt });
-          container.appendChild(card.root);
-          const fromMsg = extractHtmlBlock(msg.content);
-          if (fromMsg && !fromMsg.includes('sauvegardé dans l\'Atelier Code / IndexedDB')) {
-            restoredHtml = fromMsg;
+          if (container) container.appendChild(card.root);
+          const msgBlocks = extractAllCodeBlocks(msg.content).filter(b => !b.content.includes('sauvegardé dans l\'Atelier Code / IndexedDB'));
+          if (msgBlocks.length > 0) {
+            STATE.codeParts = msgBlocks;
+            restoredHtml = msgBlocks.length > 1 ? assembleFullHtmlFromParts(msgBlocks) : msgBlocks[0].content;
           }
         }
       });
 
+      renderPartsListUI(STATE.codeParts);
       if (restoredHtml) {
-        setActiveCodeWorkspace(restoredHtml, true);
+        setActiveCodeWorkspace(restoredHtml, true, false);
       }
       scrollToBottom();
     }
@@ -4392,7 +4635,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
 
     function scrollToBottom() {
       const container = document.getElementById('chat-messages');
-      container.scrollTop = container.scrollHeight;
+      if (container) container.scrollTop = container.scrollHeight;
     }
 
     function escapeHtml(str) {
