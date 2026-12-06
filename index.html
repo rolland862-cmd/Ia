@@ -61,7 +61,6 @@
 
     html, body, section, header, footer, aside, main, div, button, input, select, textarea, canvas {
       forced-color-adjust: none;
-      -webkit-text-fill-color: initial;
     }
 
     #matrix-bg, #gen-visual-canvas, .village-3d-scene, .villager-3d, .villager-3d-figure, .villager-3d-head, .villager-3d-torso {
@@ -815,7 +814,7 @@
   <!-- HEADER -->
   <header class="relative bg-studio-surface/95 backdrop-blur-md border-b border-studio-border px-3 py-2 flex items-center justify-between shrink-0 z-30">
     <div class="flex items-center gap-2 min-w-0">
-      <button id="btn-history" class="p-2 rounded-xl bg-studio-card/80 hover:bg-studio-card text-slate-300 active:scale-95 transition shrink-0" title="Historique des projets">
+      <button type="button" id="btn-history" class="p-2 rounded-xl bg-studio-card/80 hover:bg-studio-card text-slate-300 active:scale-95 transition shrink-0" title="Historique des projets">
         <i data-lucide="folder-git-2" class="w-4 h-4 sm:w-5 sm:h-5"></i>
       </button>
       <div class="min-w-0">
@@ -828,16 +827,16 @@
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
-      <button id="btn-toggle-mode" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-studio-accent/50 bg-studio-accent/15 text-white active:scale-95 transition">
+      <button type="button" id="btn-toggle-mode" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-studio-accent/50 bg-studio-accent/15 text-white active:scale-95 transition">
         <i data-lucide="cpu" class="w-3.5 h-3.5 text-studio-accent"></i>
         <span id="mode-label">Débat IA (4)</span>
       </button>
 
-      <button id="btn-deploy-guide" class="p-2 rounded-xl bg-studio-card/80 hover:bg-studio-card text-slate-300 active:scale-95 transition" title="Mise en production Locale & Android 17">
+      <button type="button" id="btn-deploy-guide" class="p-2 rounded-xl bg-studio-card/80 hover:bg-studio-card text-slate-300 active:scale-95 transition" title="Mise en production Locale & Android 17">
         <i data-lucide="smartphone" class="w-4 h-4 sm:w-5 sm:h-5"></i>
       </button>
 
-      <button id="btn-settings" class="relative p-2 rounded-xl bg-studio-card/80 hover:bg-studio-card text-slate-300 active:scale-95 transition" title="Clés API & Modèles">
+      <button type="button" id="btn-settings" class="relative p-2 rounded-xl bg-studio-card/80 hover:bg-studio-card text-slate-300 active:scale-95 transition" title="Clés API & Modèles">
         <i data-lucide="sliders-horizontal" class="w-4 h-4 sm:w-5 sm:h-5"></i>
         <span id="api-status-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400"></span>
       </button>
@@ -1590,6 +1589,428 @@ adb reverse tcp:8080 tcp:8080</code></pre>
       }
       return `${guardScript}${raw}`;
     };
+  </script>
+
+  <!-- MOTEUR UNIFIÉ : MATRIX ROUGE + VILLAGE 3D ESPACÉ + RÉSULTAT DIRECT & EXPORT PDF -->
+  <script>
+    (function initUnifiedVillageAndPdfEngine() {
+      const canvas = document.getElementById('matrix-bg');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        const chars = '01{}[]<>/\\*=+AI_CODE_QA_PDF$#';
+        const fontSize = 14;
+        let columns = 0;
+        let drops = [];
+
+        function resizeMatrix() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          columns = Math.max(1, Math.floor(canvas.width / fontSize));
+          drops = Array.from({ length: columns }, () => Math.random() * -25);
+        }
+
+        resizeMatrix();
+        window.addEventListener('resize', resizeMatrix);
+
+        setInterval(() => {
+          if (document.hidden) return;
+          ctx.fillStyle = 'rgba(8, 11, 18, 0.14)';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.font = `${fontSize}px monospace`;
+
+          for (let i = 0; i < drops.length; i++) {
+            const text = chars[Math.floor(Math.random() * chars.length)];
+            ctx.fillStyle = i % 5 === 0 ? '#ff6b6b' : '#ef4444';
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+              drops[i] = 0;
+            }
+            drops[i] += 0.85;
+          }
+        }, 55);
+      }
+
+      const VALID_ROLES = ['architect', 'auditor', 'assembler', 'tester'];
+      const ROLE_HOME_SPOTS = {
+        architect: '12%',
+        auditor: '37%',
+        assembler: '63%',
+        tester: '88%'
+      };
+
+      const ROLE_PROFILES = {
+        architect: {
+          name: 'Chef Gemini',
+          desc: 'Donne un ordre court, valide le résultat et retente/bascule automatiquement en cas de 503/quota.',
+          actionLabel: 'Ordre Chef',
+          lines: ['Ordre court prêt !', 'Retry auto actif', 'Cap validé']
+        },
+        auditor: {
+          name: 'Auditeur',
+          desc: 'Challenge l’ordre du Chef, repère les bugs et les cas limites avant le build.',
+          actionLabel: 'Audit ciblé',
+          lines: ['Je vérifie les failles', 'Cas limites notés', 'Débat ouvert !']
+        },
+        assembler: {
+          name: 'Assembleur',
+          desc: 'Écrit en plusieurs blocs complets puis assemble automatiquement pour le build .APK.',
+          actionLabel: 'Ouvrir Code',
+          lines: ['Multi-blocs prêt !', 'Assemblage auto OK', 'Réponse à l’audit']
+        },
+        tester: {
+          name: 'Testeur QA',
+          desc: 'Teste le rendu assemblé dans la Sandbox, corrige les erreurs JS et exporte .html / .APK / PDF.',
+          actionLabel: 'Ouvrir Preview',
+          lines: ['Sandbox surveillée', 'Zéro alerte bloquante', 'Export .html prêt']
+        }
+      };
+
+      window.STUDIO_MODE = window.STUDIO_MODE || 'code';
+      window.LATEST_GEN_RESULT = { prompt: '', text: '' };
+      let activeRole = null;
+      let selectedRole = 'architect';
+      let pulseTimer = null;
+      let currentWorkLabel = '';
+
+      const modeConfig = {
+        code: {
+          placeholder: "Décrivez votre application (générée en plusieurs blocs puis assemblée pour l'APK)...",
+          idle: {
+            architect: ['Chef Flash-Lite', 'Ordre court', 'Cap projet'],
+            auditor: ['Débat audit', 'Vérif ordre', 'Points clés'],
+            assembler: ['Multi-blocs', 'Fusion APK', 'Prêt'],
+            tester: ['Labo QA prêt', 'Check sandbox', 'Auto-fix OK']
+          }
+        },
+        qa: {
+          placeholder: "Posez votre question (réponse directe dans la discussion)...",
+          idle: {
+            architect: ['Chef Flash-Lite', 'Point clé', 'À l’écoute'],
+            auditor: ['Contre-angle', 'Précis', 'Net'],
+            assembler: ['Synthèse', 'Essentiel', 'Clair'],
+            tester: ['Vérif faits', 'Cohérence', 'Prêt']
+          }
+        },
+        image: {
+          placeholder: "Décrivez le visuel à générer (résultat direct + PDF)...",
+          idle: {
+            architect: ['Chef créatif', 'Cadrage', 'Scène prête'],
+            auditor: ['Contraste', 'Détails', 'Cohérent'],
+            assembler: ['Visuel prêt', 'Rendu net', 'Synthèse'],
+            tester: ['Export PDF', 'Contrôle OK', 'Prêt']
+          }
+        },
+        architect: {
+          placeholder: "Décrivez le projet : Chef Gemini cadre l'ordre et valide le plan...",
+          idle: {
+            architect: ['Chef Flash-Lite', 'Ordre & plan', 'Validation'],
+            auditor: ['Risques OK', 'Débat plan', 'Vérif ordre'],
+            assembler: ['Proposition', 'Cap build', 'Cadré'],
+            tester: ['Plan QA', 'Cas limites', 'Prêt']
+          }
+        }
+      };
+
+      function triggerHqPulse(durationMs = 950) {
+        const stage = document.getElementById('ai-stage');
+        if (!stage) return;
+        stage.classList.add('is-hq-pulse');
+        if (pulseTimer) clearTimeout(pulseTimer);
+        pulseTimer = setTimeout(() => {
+          stage.classList.remove('is-hq-pulse');
+        }, durationMs);
+      }
+
+      function updateInspectorUI() {
+        const prof = ROLE_PROFILES[selectedRole] || ROLE_PROFILES.architect;
+        const textEl = document.getElementById('inspector-text');
+        const btnEl = document.getElementById('btn-villager-action');
+        if (textEl) textEl.textContent = `${prof.name} : ${prof.desc}`;
+        if (btnEl) btnEl.textContent = prof.actionLabel;
+
+        VALID_ROLES.forEach((r) => {
+          document.getElementById('villager-' + r)?.classList.toggle('is-selected', r === selectedRole);
+          document.getElementById('bldg-' + r)?.classList.toggle('is-selected', r === selectedRole);
+        });
+      }
+
+      function updateIdleVillageText() {
+        const cfg = modeConfig[window.STUDIO_MODE] || modeConfig.code;
+        VALID_ROLES.forEach((role) => {
+          const el = document.getElementById('status-' + role);
+          const list = cfg.idle[role];
+          if (el && list) {
+            el.textContent = list[Math.floor(Math.random() * list.length)];
+          }
+        });
+      }
+
+      function roamVillage() {
+        if (activeRole) return;
+        const spots = [12, 37, 63, 88].sort(() => Math.random() - 0.5);
+        VALID_ROLES.forEach((role, idx) => {
+          const el = document.getElementById('villager-' + role);
+          if (el) {
+            el.style.left = (spots[idx] ?? ROLE_HOME_SPOTS[role]) + '%';
+          }
+        });
+        updateIdleVillageText();
+      }
+
+      function applyRoleVisuals() {
+        const badge = document.getElementById('ai-stage-badge');
+        const workSpots = {
+          architect: '12%',
+          auditor: '36%',
+          assembler: '62%',
+          tester: '86%'
+        };
+
+        VALID_ROLES.forEach((key) => {
+          const actor = document.getElementById('villager-' + key);
+          const bubble = document.getElementById('status-' + key);
+          const bldg = document.getElementById('bldg-' + key);
+          const isWorking = key === activeRole;
+
+          if (bldg) {
+            bldg.classList.toggle('is-lit', isWorking);
+          }
+
+          if (actor) {
+            actor.classList.toggle('is-working', isWorking);
+            if (activeRole) {
+              actor.style.left = workSpots[key];
+            }
+          }
+
+          if (bubble) {
+            if (isWorking) {
+              bubble.textContent = currentWorkLabel || 'Au travail !';
+            } else if (activeRole) {
+              const standbyLabels = {
+                architect: 'Pilote',
+                auditor: 'Veille',
+                assembler: 'Forge',
+                tester: 'QA'
+              };
+              bubble.textContent = standbyLabels[key];
+            } else {
+              updateIdleVillageText();
+            }
+          }
+        });
+
+        updateInspectorUI();
+
+        if (badge) {
+          const modeTag = (window.STUDIO_MODE || 'code').toUpperCase();
+          badge.textContent = activeRole
+            ? `${modeTag} • ${activeRole.toUpperCase()} (${currentWorkLabel || 'Actif'})`
+            : `${modeTag} • Patrouille`;
+        }
+      }
+
+      window.setActiveAiCharacter = function(roleKey, labelText) {
+        const normalized = VALID_ROLES.includes(roleKey) ? roleKey : null;
+        activeRole = normalized;
+        if (normalized) selectedRole = normalized;
+        currentWorkLabel = normalized ? (labelText || 'Au travail !') : '';
+
+        if (normalized) {
+          triggerHqPulse(850);
+          applyRoleVisuals();
+        } else {
+          applyRoleVisuals();
+          roamVillage();
+        }
+      };
+
+      window.setStudioMode = function(mode) {
+        if (!modeConfig[mode]) return;
+        window.STUDIO_MODE = mode;
+        document.querySelectorAll('.studio-mode-btn').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.studioMode === mode);
+        });
+        const input = document.getElementById('user-input');
+        if (input) input.placeholder = modeConfig[mode].placeholder;
+
+        const genPanel = document.getElementById('gen-result-panel');
+        if (genPanel) {
+          if (mode === 'image' && window.LATEST_GEN_RESULT.text) {
+            genPanel.classList.remove('hidden');
+          } else if (mode !== 'image') {
+            genPanel.classList.add('hidden');
+          }
+        }
+
+        triggerHqPulse(650);
+        applyRoleVisuals();
+      };
+
+      document.querySelectorAll('[data-role-target]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const role = el.dataset.roleTarget;
+          if (!VALID_ROLES.includes(role)) return;
+          selectedRole = role;
+          const prof = ROLE_PROFILES[role];
+          const bubble = document.getElementById('status-' + role);
+          const randomLine = prof.lines[Math.floor(Math.random() * prof.lines.length)];
+
+          const actor = document.getElementById('villager-' + role);
+          const bldgSpots = { architect: '12%', auditor: '37%', assembler: '63%', tester: '88%' };
+          if (actor && !activeRole) {
+            actor.style.left = bldgSpots[role];
+            actor.classList.add('is-working');
+            setTimeout(() => {
+              if (!activeRole) actor.classList.remove('is-working');
+            }, 950);
+          }
+          if (bubble && !activeRole) {
+            bubble.textContent = randomLine;
+          }
+          triggerHqPulse(550);
+          updateInspectorUI();
+          if (typeof showToast === 'function') showToast(`${prof.name} : ${randomLine}`, 'info');
+        });
+      });
+
+      document.getElementById('btn-villager-action')?.addEventListener('click', () => {
+        if (selectedRole === 'assembler') {
+          if (typeof switchTab === 'function') switchTab('code');
+          return;
+        }
+        if (selectedRole === 'tester') {
+          if (typeof switchTab === 'function') switchTab('preview');
+          return;
+        }
+        const inputEl = document.getElementById('user-input');
+        if (inputEl) {
+          if (selectedRole === 'auditor') {
+            inputEl.value = inputEl.value.trim()
+              ? `Audite et pointe les failles/cas limites de : ${inputEl.value.trim()}`
+              : "Audite mon projet et liste les bugs ou cas limites à corriger en priorité.";
+          } else {
+            inputEl.value = inputEl.value.trim()
+              ? `Génère en plusieurs blocs modulaires complets (qui seront assemblés pour l'APK) : ${inputEl.value.trim()}`
+              : "Génère une application complète en 3 blocs (HTML/CSS, logique/stockage, UI/événements) sans raccourci.";
+          }
+          inputEl.style.height = 'auto';
+          inputEl.style.height = Math.min(inputEl.scrollHeight, 112) + 'px';
+          inputEl.focus();
+        }
+        if (typeof showToast === 'function') showToast(`Prêt avec ${ROLE_PROFILES[selectedRole]?.name || 'l’agent'}`, 'info');
+      });
+
+      document.getElementById('btn-villager-roam')?.addEventListener('click', () => {
+        activeRole = null;
+        currentWorkLabel = '';
+        applyRoleVisuals();
+        roamVillage();
+        if (typeof showToast === 'function') showToast("Patrouille du village relancée", "info");
+      });
+
+      document.querySelectorAll('.studio-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => window.setStudioMode(btn.dataset.studioMode));
+      });
+
+      window.renderDirectGenerationResult = function(promptText, resultText) {
+        window.LATEST_GEN_RESULT = { prompt: promptText, text: resultText };
+        const panel = document.getElementById('gen-result-panel');
+        const box = document.getElementById('gen-summary-box');
+        const cnv = document.getElementById('gen-visual-canvas');
+        if (!panel || !box || !cnv) return;
+
+        panel.classList.remove('hidden');
+        const cleanText = resultText.replace(/```[\s\S]*?```/g, '').trim();
+        box.textContent = cleanText.slice(0, 420) + (cleanText.length > 420 ? '…' : '');
+
+        const g = cnv.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, cnv.width, cnv.height);
+        grad.addColorStop(0, '#1e1b4b');
+        grad.addColorStop(0.5, '#7f1d1d');
+        grad.addColorStop(1, '#0f172a');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, cnv.width, cnv.height);
+
+        g.fillStyle = 'rgba(251, 191, 36, 0.16)';
+        g.beginPath();
+        g.arc(380, 62, 56, 0, Math.PI * 2);
+        g.fill();
+
+        g.fillStyle = '#fca5a5';
+        g.font = 'bold 15px Inter, sans-serif';
+        g.fillText('RENDU GÉNÉRATION DIRECTE', 18, 34);
+
+        g.fillStyle = '#f8fafc';
+        g.font = '13px Inter, sans-serif';
+        const shortPrompt = (promptText || 'Création').slice(0, 52);
+        g.fillText(shortPrompt, 18, 66);
+
+        g.fillStyle = '#cbd5e1';
+        g.font = '11px monospace';
+        const snippet = cleanText.replace(/\s+/g, ' ').slice(0, 64);
+        g.fillText(snippet || 'Prêt pour export PDF', 18, 102);
+
+        g.fillStyle = '#10b981';
+        g.font = 'bold 11px Inter, sans-serif';
+        g.fillText('● Aperçu généré — Export PDF disponible', 18, 188);
+      };
+
+      window.exportGenerationPdf = function() {
+        window.setActiveAiCharacter('tester', 'Export PDF');
+        const { prompt, text } = window.LATEST_GEN_RESULT;
+        const cnv = document.getElementById('gen-visual-canvas');
+        const dataUrl = cnv ? cnv.toDataURL('image/png') : '';
+        const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        const printWin = window.open('', '_blank', 'width=820,height=900');
+        if (!printWin) {
+          if (typeof showToast === 'function') showToast("Autorisez les popups ou utilisez Imprimer → Enregistrer en PDF", "info");
+          setTimeout(() => window.setActiveAiCharacter(null), 900);
+          return;
+        }
+        printWin.document.write(`<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Export PDF — Génération Studio</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 28px; color: #111827; line-height: 1.5; }
+    h1 { font-size: 20px; margin-bottom: 6px; color: #991b1b; }
+    .meta { font-size: 12px; color: #4b5563; margin-bottom: 16px; }
+    .box { border: 1px solid #d1d5db; border-radius: 10px; padding: 14px; margin-bottom: 16px; background: #f9fafb; white-space: pre-wrap; font-size: 13px; }
+    img { max-width: 100%; border-radius: 10px; border: 1px solid #d1d5db; margin-bottom: 16px; }
+    @media print { button { display: none; } }
+  </style>
+</head>
+<body>
+  <button onclick="window.print()" style="padding:8px 14px;background:#dc2626;color:#fff;border:0;border-radius:6px;cursor:pointer;margin-bottom:14px;">Enregistrer en PDF / Imprimer</button>
+  <h1>Résultat de Génération — DevStudio</h1>
+  <div class="meta">Prompt : ${esc(prompt || 'Non précisé')}</div>
+  ${dataUrl ? `<img src="${dataUrl}" alt="Aperçu visuel" />` : ''}
+  <div class="box">${esc(text || 'Aucun résultat généré.')}</div>
+  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
+</body>
+</html>`);
+        printWin.document.close();
+        setTimeout(() => {
+          if (!window.STATE?.isGenerating) window.setActiveAiCharacter(null);
+        }, 1200);
+      };
+
+      document.getElementById('btn-gen-pdf')?.addEventListener('click', () => window.exportGenerationPdf());
+      document.getElementById('btn-hide-gen-panel')?.addEventListener('click', () => {
+        document.getElementById('gen-result-panel')?.classList.add('hidden');
+      });
+
+      updateInspectorUI();
+      roamVillage();
+      setInterval(() => {
+        if (!document.hidden && !activeRole) roamVillage();
+      }, 2200);
+    })();
   </script>
 
   <!-- DÉCLENCHEUR BUILD .APK + PUBLICATION www/index.html + SUIVI AUTO VIA GITHUB ACTIONS -->
@@ -2362,433 +2783,10 @@ python3 -m http.server 8080 --bind 0.0.0.0
         refreshPwaUi();
         if (window.lucide) lucide.createIcons();
       });
+
       window.addEventListener('DOMContentLoaded', () => {
-        document.getElementById('modal-deploy')?.classList.add('hidden');
         refreshPwaUi();
       });
-    })();
-  </script>
-
-  <!-- MOTEUR UNIFIÉ : MATRIX ROUGE + VILLAGE 3D ESPACÉ + RÉSULTAT DIRECT & EXPORT PDF -->
-  <script>
-    (function initUnifiedVillageAndPdfEngine() {
-      const canvas = document.getElementById('matrix-bg');
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        const chars = '01{}[]<>/\\*=+AI_CODE_QA_PDF$#';
-        const fontSize = 14;
-        let columns = 0;
-        let drops = [];
-
-        function resizeMatrix() {
-          canvas.width = window.innerWidth;
-          canvas.height = window.innerHeight;
-          columns = Math.max(1, Math.floor(canvas.width / fontSize));
-          drops = Array.from({ length: columns }, () => Math.random() * -25);
-        }
-
-        resizeMatrix();
-        window.addEventListener('resize', resizeMatrix);
-
-        setInterval(() => {
-          if (document.hidden) return;
-          ctx.fillStyle = 'rgba(8, 11, 18, 0.14)';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.font = `${fontSize}px monospace`;
-
-          for (let i = 0; i < drops.length; i++) {
-            const text = chars[Math.floor(Math.random() * chars.length)];
-            ctx.fillStyle = i % 5 === 0 ? '#ff6b6b' : '#ef4444';
-            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-              drops[i] = 0;
-            }
-            drops[i] += 0.85;
-          }
-        }, 55);
-      }
-
-      const VALID_ROLES = ['architect', 'auditor', 'assembler', 'tester'];
-      const ROLE_HOME_SPOTS = {
-        architect: '12%',
-        auditor: '37%',
-        assembler: '63%',
-        tester: '88%'
-      };
-
-      const ROLE_PROFILES = {
-        architect: {
-          name: 'Chef Gemini',
-          desc: 'Donne un ordre court, valide le résultat et retente/bascule automatiquement en cas de 503/quota.',
-          actionLabel: 'Ordre Chef',
-          lines: ['Ordre court prêt !', 'Retry auto actif', 'Cap validé']
-        },
-        auditor: {
-          name: 'Auditeur',
-          desc: 'Challenge l’ordre du Chef, repère les bugs et les cas limites avant le build.',
-          actionLabel: 'Audit ciblé',
-          lines: ['Je vérifie les failles', 'Cas limites notés', 'Débat ouvert !']
-        },
-        assembler: {
-          name: 'Assembleur',
-          desc: 'Écrit en plusieurs blocs complets puis assemble automatiquement pour le build .APK.',
-          actionLabel: 'Ouvrir Code',
-          lines: ['Multi-blocs prêt !', 'Assemblage auto OK', 'Réponse à l’audit']
-        },
-        tester: {
-          name: 'Testeur QA',
-          desc: 'Teste le rendu assemblé dans la Sandbox, corrige les erreurs JS et exporte .html / .APK / PDF.',
-          actionLabel: 'Ouvrir Preview',
-          lines: ['Sandbox surveillée', 'Zéro alerte bloquante', 'Export .html prêt']
-        }
-      };
-
-      window.STUDIO_MODE = window.STUDIO_MODE || 'code';
-      window.LATEST_GEN_RESULT = { prompt: '', text: '' };
-      let activeRole = null;
-      let selectedRole = 'architect';
-      let pulseTimer = null;
-
-      const modeConfig = {
-        code: {
-          placeholder: "Décrivez votre application (générée en plusieurs blocs puis assemblée pour l'APK)...",
-          idle: {
-            architect: ['Chef Flash-Lite', 'Ordre court', 'Cap projet'],
-            auditor: ['Débat audit', 'Vérif ordre', 'Points clés'],
-            assembler: ['Multi-blocs', 'Fusion APK', 'Prêt'],
-            tester: ['Labo QA prêt', 'Check sandbox', 'Auto-fix OK']
-          }
-        },
-        qa: {
-          placeholder: "Posez votre question (réponse directe dans la discussion)...",
-          idle: {
-            architect: ['Chef Flash-Lite', 'Point clé', 'À l’écoute'],
-            auditor: ['Contre-angle', 'Précis', 'Net'],
-            assembler: ['Synthèse', 'Essentiel', 'Clair'],
-            tester: ['Vérif faits', 'Cohérence', 'Prêt']
-          }
-        },
-        image: {
-          placeholder: "Décrivez le visuel à générer (résultat direct + PDF)...",
-          idle: {
-            architect: ['Chef créatif', 'Cadrage', 'Scène prête'],
-            auditor: ['Contraste', 'Détails', 'Cohérent'],
-            assembler: ['Visuel prêt', 'Rendu net', 'Synthèse'],
-            tester: ['Export PDF', 'Contrôle OK', 'Prêt']
-          }
-        },
-        architect: {
-          placeholder: "Décrivez le projet : Chef Gemini cadre l'ordre et valide le plan...",
-          idle: {
-            architect: ['Chef Flash-Lite', 'Ordre & plan', 'Validation'],
-            auditor: ['Risques OK', 'Débat plan', 'Vérif ordre'],
-            assembler: ['Proposition', 'Cap build', 'Cadré'],
-            tester: ['Plan QA', 'Cas limites', 'Prêt']
-          }
-        }
-      };
-
-      function triggerHqPulse(durationMs = 950) {
-        const stage = document.getElementById('ai-stage');
-        if (!stage) return;
-        stage.classList.add('is-hq-pulse');
-        if (pulseTimer) clearTimeout(pulseTimer);
-        pulseTimer = setTimeout(() => {
-          stage.classList.remove('is-hq-pulse');
-        }, durationMs);
-      }
-
-      function updateInspectorUI() {
-        const prof = ROLE_PROFILES[selectedRole] || ROLE_PROFILES.architect;
-        const textEl = document.getElementById('inspector-text');
-        const btnEl = document.getElementById('btn-villager-action');
-        if (textEl) textEl.textContent = `${prof.name} : ${prof.desc}`;
-        if (btnEl) btnEl.textContent = prof.actionLabel;
-
-        VALID_ROLES.forEach((r) => {
-          document.getElementById('villager-' + r)?.classList.toggle('is-selected', r === selectedRole);
-          document.getElementById('bldg-' + r)?.classList.toggle('is-selected', r === selectedRole);
-        });
-      }
-
-      function updateIdleVillageText() {
-        const cfg = modeConfig[window.STUDIO_MODE] || modeConfig.code;
-        VALID_ROLES.forEach((role) => {
-          const el = document.getElementById('status-' + role);
-          const list = cfg.idle[role];
-          if (el && list) {
-            el.textContent = list[Math.floor(Math.random() * list.length)];
-          }
-        });
-      }
-
-      function applyRoleVisuals() {
-        const badge = document.getElementById('ai-stage-badge');
-        const workSpots = {
-          architect: '12%',
-          auditor: '36%',
-          assembler: '62%',
-          tester: '86%'
-        };
-
-        VALID_ROLES.forEach((key) => {
-          const actor = document.getElementById('villager-' + key);
-          const bubble = document.getElementById('status-' + key);
-          const bldg = document.getElementById('bldg-' + key);
-          const isWorking = key === activeRole;
-
-          if (bldg) {
-            bldg.classList.toggle('is-lit', isWorking);
-          }
-
-          if (actor) {
-            actor.classList.toggle('is-working', isWorking);
-            if (activeRole) {
-              actor.style.left = workSpots[key];
-            }
-          }
-
-          if (bubble) {
-            if (isWorking) {
-              bubble.textContent = currentWorkLabel || 'Au travail !';
-            } else if (activeRole) {
-              const standbyLabels = {
-                architect: 'Pilote',
-                auditor: 'Veille',
-                assembler: 'Forge',
-                tester: 'QA'
-              };
-              bubble.textContent = standbyLabels[key];
-            } else {
-              updateIdleVillageText();
-            }
-          }
-        });
-
-        updateInspectorUI();
-
-        if (badge) {
-          const modeTag = (window.STUDIO_MODE || 'code').toUpperCase();
-          badge.textContent = activeRole
-            ? `${modeTag} • ${activeRole.toUpperCase()} (${currentWorkLabel || 'Actif'})`
-            : `${modeTag} • Patrouille`;
-        }
-      }
-
-      let currentWorkLabel = '';
-
-      window.setActiveAiCharacter = function(roleKey, labelText) {
-        const normalized = VALID_ROLES.includes(roleKey) ? roleKey : null;
-        activeRole = normalized;
-        if (normalized) selectedRole = normalized;
-        currentWorkLabel = normalized ? (labelText || 'Au travail !') : '';
-
-        if (normalized) {
-          triggerHqPulse(850);
-          applyRoleVisuals();
-        } else {
-          applyRoleVisuals();
-          roamVillage();
-        }
-      };
-
-      window.setStudioMode = function(mode) {
-        if (!modeConfig[mode]) return;
-        window.STUDIO_MODE = mode;
-        document.querySelectorAll('.studio-mode-btn').forEach((btn) => {
-          btn.classList.toggle('is-active', btn.dataset.studioMode === mode);
-        });
-        const input = document.getElementById('user-input');
-        if (input) input.placeholder = modeConfig[mode].placeholder;
-
-        const genPanel = document.getElementById('gen-result-panel');
-        if (genPanel) {
-          if (mode === 'image' && window.LATEST_GEN_RESULT.text) {
-            genPanel.classList.remove('hidden');
-          } else if (mode !== 'image') {
-            genPanel.classList.add('hidden');
-          }
-        }
-
-        triggerHqPulse(650);
-        applyRoleVisuals();
-      };
-
-      function roamVillage() {
-        if (activeRole) return;
-        const spots = [12, 37, 63, 88].sort(() => Math.random() - 0.5);
-        VALID_ROLES.forEach((role, idx) => {
-          const el = document.getElementById('villager-' + role);
-          if (el) {
-            el.style.left = (spots[idx] ?? ROLE_HOME_SPOTS[role]) + '%';
-          }
-        });
-        updateIdleVillageText();
-      }
-
-      document.querySelectorAll('[data-role-target]').forEach((el) => {
-        el.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const role = el.dataset.roleTarget;
-          if (!VALID_ROLES.includes(role)) return;
-          selectedRole = role;
-          const prof = ROLE_PROFILES[role];
-          const bubble = document.getElementById('status-' + role);
-          const randomLine = prof.lines[Math.floor(Math.random() * prof.lines.length)];
-
-          const actor = document.getElementById('villager-' + role);
-          const bldgSpots = { architect: '12%', auditor: '37%', assembler: '63%', tester: '88%' };
-          if (actor && !activeRole) {
-            actor.style.left = bldgSpots[role];
-            actor.classList.add('is-working');
-            setTimeout(() => {
-              if (!activeRole) actor.classList.remove('is-working');
-            }, 950);
-          }
-          if (bubble && !activeRole) {
-            bubble.textContent = randomLine;
-          }
-          triggerHqPulse(550);
-          updateInspectorUI();
-          if (typeof showToast === 'function') showToast(`${prof.name} : ${randomLine}`, 'info');
-        });
-      });
-
-      document.getElementById('btn-villager-action')?.addEventListener('click', () => {
-        if (selectedRole === 'assembler') {
-          if (typeof switchTab === 'function') switchTab('code');
-          return;
-        }
-        if (selectedRole === 'tester') {
-          if (typeof switchTab === 'function') switchTab('preview');
-          return;
-        }
-        const inputEl = document.getElementById('user-input');
-        if (inputEl) {
-          if (selectedRole === 'auditor') {
-            inputEl.value = inputEl.value.trim()
-              ? `Audite et pointe les failles/cas limites de : ${inputEl.value.trim()}`
-              : "Audite mon projet et liste les bugs ou cas limites à corriger en priorité.";
-          } else {
-            inputEl.value = inputEl.value.trim()
-              ? `Génère en plusieurs blocs modulaires complets (qui seront assemblés pour l'APK) : ${inputEl.value.trim()}`
-              : "Génère une application complète en 3 blocs (HTML/CSS, logique/stockage, UI/événements) sans raccourci.";
-          }
-          inputEl.style.height = 'auto';
-          inputEl.style.height = Math.min(inputEl.scrollHeight, 112) + 'px';
-          inputEl.focus();
-        }
-        if (typeof showToast === 'function') showToast(`Prêt avec ${ROLE_PROFILES[selectedRole]?.name || 'l’agent'}`, 'info');
-      });
-
-      document.getElementById('btn-villager-roam')?.addEventListener('click', () => {
-        activeRole = null;
-        currentWorkLabel = '';
-        applyRoleVisuals();
-        roamVillage();
-        if (typeof showToast === 'function') showToast("Patrouille du village relancée", "info");
-      });
-
-      document.querySelectorAll('.studio-mode-btn').forEach((btn) => {
-        btn.addEventListener('click', () => window.setStudioMode(btn.dataset.studioMode));
-      });
-
-      window.renderDirectGenerationResult = function(promptText, resultText) {
-        window.LATEST_GEN_RESULT = { prompt: promptText, text: resultText };
-        const panel = document.getElementById('gen-result-panel');
-        const box = document.getElementById('gen-summary-box');
-        const cnv = document.getElementById('gen-visual-canvas');
-        if (!panel || !box || !cnv) return;
-
-        panel.classList.remove('hidden');
-        const cleanText = resultText.replace(/```[\s\S]*?```/g, '').trim();
-        box.textContent = cleanText.slice(0, 420) + (cleanText.length > 420 ? '…' : '');
-
-        const g = cnv.getContext('2d');
-        const grad = g.createLinearGradient(0, 0, cnv.width, cnv.height);
-        grad.addColorStop(0, '#1e1b4b');
-        grad.addColorStop(0.5, '#7f1d1d');
-        grad.addColorStop(1, '#0f172a');
-        g.fillStyle = grad;
-        g.fillRect(0, 0, cnv.width, cnv.height);
-
-        g.fillStyle = 'rgba(251, 191, 36, 0.16)';
-        g.beginPath();
-        g.arc(380, 62, 56, 0, Math.PI * 2);
-        g.fill();
-
-        g.fillStyle = '#fca5a5';
-        g.font = 'bold 15px Inter, sans-serif';
-        g.fillText('RENDU GÉNÉRATION DIRECTE', 18, 34);
-
-        g.fillStyle = '#f8fafc';
-        g.font = '13px Inter, sans-serif';
-        const shortPrompt = (promptText || 'Création').slice(0, 52);
-        g.fillText(shortPrompt, 18, 66);
-
-        g.fillStyle = '#cbd5e1';
-        g.font = '11px monospace';
-        const snippet = cleanText.replace(/\s+/g, ' ').slice(0, 64);
-        g.fillText(snippet || 'Prêt pour export PDF', 18, 102);
-
-        g.fillStyle = '#10b981';
-        g.font = 'bold 11px Inter, sans-serif';
-        g.fillText('● Aperçu généré — Export PDF disponible', 18, 188);
-      };
-
-      window.exportGenerationPdf = function() {
-        window.setActiveAiCharacter('tester', 'Export PDF');
-        const { prompt, text } = window.LATEST_GEN_RESULT;
-        const cnv = document.getElementById('gen-visual-canvas');
-        const dataUrl = cnv ? cnv.toDataURL('image/png') : '';
-        const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-        const printWin = window.open('', '_blank', 'width=820,height=900');
-        if (!printWin) {
-          if (typeof showToast === 'function') showToast("Autorisez les popups ou utilisez Imprimer → Enregistrer en PDF", "info");
-          setTimeout(() => window.setActiveAiCharacter(null), 900);
-          return;
-        }
-        printWin.document.write(`<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <title>Export PDF — Génération Studio</title>
-  <style>
-    body { font-family: Arial, sans-serif; margin: 28px; color: #111827; line-height: 1.5; }
-    h1 { font-size: 20px; margin-bottom: 6px; color: #991b1b; }
-    .meta { font-size: 12px; color: #4b5563; margin-bottom: 16px; }
-    .box { border: 1px solid #d1d5db; border-radius: 10px; padding: 14px; margin-bottom: 16px; background: #f9fafb; white-space: pre-wrap; font-size: 13px; }
-    img { max-width: 100%; border-radius: 10px; border: 1px solid #d1d5db; margin-bottom: 16px; }
-    @media print { button { display: none; } }
-  </style>
-</head>
-<body>
-  <button onclick="window.print()" style="padding:8px 14px;background:#dc2626;color:#fff;border:0;border-radius:6px;cursor:pointer;margin-bottom:14px;">Enregistrer en PDF / Imprimer</button>
-  <h1>Résultat de Génération — DevStudio</h1>
-  <div class="meta">Prompt : ${esc(prompt || 'Non précisé')}</div>
-  ${dataUrl ? `<img src="${dataUrl}" alt="Aperçu visuel" />` : ''}
-  <div class="box">${esc(text || 'Aucun résultat généré.')}</div>
-  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
-</body>
-</html>`);
-        printWin.document.close();
-        setTimeout(() => {
-          if (!window.STATE?.isGenerating) window.setActiveAiCharacter(null);
-        }, 1200);
-      };
-
-      document.getElementById('btn-gen-pdf')?.addEventListener('click', () => window.exportGenerationPdf());
-      document.getElementById('btn-hide-gen-panel')?.addEventListener('click', () => {
-        document.getElementById('gen-result-panel')?.classList.add('hidden');
-      });
-
-      updateInspectorUI();
-      roamVillage();
-      setInterval(() => {
-        if (!document.hidden && !activeRole) roamVillage();
-      }, 2200);
     })();
   </script>
 
@@ -2977,9 +2975,10 @@ ${combinedJs}
       }
 
       snippetsList.innerHTML = list.map((b, idx) => {
+        const rawLen = String(b.content || '').length;
         const bLines = String(b.content || '').split('\n').length;
-        const previewSlice = b.content.length > 50000
-          ? `${b.content.slice(0, 50000)}\n/* ... [${(b.content.length - 50000).toLocaleString('fr-FR')} caractères supplémentaires dans l'éditeur principal ci-dessus] ... */`
+        const previewSlice = rawLen > 50000
+          ? `${b.content.slice(0, 50000)}\n/* ... [${(rawLen - 50000).toLocaleString('fr-FR')} caractères supplémentaires dans l'éditeur principal ci-dessus] ... */`
           : b.content;
         return `
           <div class="mb-3 last:mb-0">
@@ -2987,13 +2986,14 @@ ${combinedJs}
               <span>Bloc #${idx + 1} (${escapeHtml(b.lang || 'html')} • ${bLines.toLocaleString('fr-FR')} lignes)</span>
               <span class="text-slate-400">Inclus dans l'assemblage .APK</span>
             </div>
-            <pre><code>${escapeHtml(previewSlice)}</code></pre>
+            <pre><code data-raw-len="${rawLen}">${escapeHtml(previewSlice)}</code></pre>
           </div>
         `;
       }).join('');
 
       snippetsList.querySelectorAll('pre code').forEach((blk) => {
-        if (blk.textContent.length < 35000 && window.hljs) {
+        const rawLen = Number(blk.dataset.rawLen || blk.textContent.length || 0);
+        if (rawLen < 35000 && window.hljs) {
           hljs.highlightElement(blk);
         }
       });
@@ -3158,7 +3158,6 @@ ${combinedJs}
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
-      document.getElementById('modal-deploy')?.classList.add('hidden');
       loadState();
       if (typeof window.loadApiKeysPermanent === 'function') {
         STATE.settings.keys = await window.loadApiKeysPermanent(STATE.settings.keys);
@@ -4647,7 +4646,14 @@ ${combinedJs}
       scrollToBottom();
     }
 
-    function copyTextToClipboard(text) {
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("Copié !", "success");
+          return;
+        } catch (_) {}
+      }
       const textarea = document.createElement('textarea');
       textarea.value = text;
       textarea.style.position = 'fixed';
