@@ -1597,7 +1597,6 @@ adb reverse tcp:8080 tcp:8080</code></pre>
     (function initGitHubApkTrigger() {
       const STORAGE_KEY = 'devstudio_gh_apk_cfg_v1';
       const YAML_STORAGE_KEY = 'devstudio_gh_apk_yaml_v1';
-      const MAX_B64_LENGTH = 350000;
       const modal = document.getElementById('modal-gh-apk');
       const statusEl = document.getElementById('gh-apk-status');
       const triggerBtn = document.getElementById('btn-trigger-gh-apk');
@@ -2078,7 +2077,7 @@ jobs:
         const partsCount = Array.isArray(window.STATE?.codeParts) ? window.STATE.codeParts.length : 0;
         if (statusEl) {
           statusEl.innerHTML = assembled
-            ? `Code assemblé prêt : <strong>${assembled.split('\n').length.toLocaleString('fr-FR')} lignes</strong> (${partsCount} bloc(s) fusionnés) • Limite : ${Math.round(MAX_B64_LENGTH / 1024)} Ko.`
+            ? `Code assemblé prêt : <strong>${assembled.split('\n').length.toLocaleString('fr-FR')} lignes</strong> (${partsCount} bloc(s) fusionnés) • Envoi sans limite de taille.`
             : 'Aucun bloc de code détecté pour le moment.';
         }
         modal?.classList.remove('hidden');
@@ -2144,20 +2143,11 @@ jobs:
           : assembledSource;
 
         const b64 = utf8ToBase64(fullHtml);
-        if (b64.length > MAX_B64_LENGTH) {
-          if (statusEl) {
-            statusEl.innerHTML = `<span class="text-amber-300 font-semibold">Code complet assemblé (${Math.round(b64.length / 1024)} Ko encodés)</span> : dépasse la limite configurée de ${Math.round(MAX_B64_LENGTH / 1024)} Ko pour <code>workflow_dispatch</code>. Utilisez le bouton <strong>.html</strong> pour télécharger le fichier complet assemblé et le déposer dans <code>www/index.html</code>.`;
-          }
-          if (typeof showToast === 'function') {
-            showToast(`HTML complet > ${Math.round(MAX_B64_LENGTH / 1024)} Ko : exportez le .html assemblé`, "info");
-          }
-          return;
-        }
 
         saveCfg({ owner, repo, workflow: workflowRaw, appName, token });
         triggerBtn.disabled = true;
         if (updateWorkflowBtn) updateWorkflowBtn.disabled = true;
-        if (statusEl) statusEl.textContent = `Assemblage validé (${fullHtml.split('\n').length} lignes) — lancement du build .APK...`;
+        if (statusEl) statusEl.textContent = `Assemblage validé (${fullHtml.split('\n').length} lignes, ${Math.round(b64.length / 1024)} Ko b64) — lancement du build .APK...`;
 
         try {
           const branch = await getDefaultBranch(owner, repo, token);
