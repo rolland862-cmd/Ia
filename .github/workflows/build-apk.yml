@@ -36,7 +36,7 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Install Android Command-Line Tools & SDK 35
+      - name: Install Android Command-Line Tools & SDK 36
         shell: bash
         run: |
           set -euo pipefail
@@ -59,7 +59,7 @@ jobs:
 
           export PATH="$SDK_ROOT/cmdline-tools/latest/bin:$SDK_ROOT/platform-tools:$PATH"
           yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
-          sdkmanager --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Write generated HTML to www/index.html
         shell: bash
@@ -112,10 +112,10 @@ jobs:
           fi
 
           if [ -f android/variables.gradle ]; then
-            sed -i -E 's/(compileSdkVersion\s*=\s*)[0-9]+/\135/g; s/(targetSdkVersion\s*=\s*)[0-9]+/\135/g' android/variables.gradle
+            sed -i -E 's/(compileSdkVersion\s*=\s*)[0-9]+/\136/g; s/(targetSdkVersion\s*=\s*)[0-9]+/\136/g' android/variables.gradle
           fi
           if [ -f android/app/build.gradle ]; then
-            sed -i -E 's/(compileSdk\s+)[0-9]+/\135/g; s/(targetSdk\s+)[0-9]+/\135/g' android/app/build.gradle
+            sed -i -E 's/(compileSdk\s+)[0-9]+/\136/g; s/(targetSdk\s+)[0-9]+/\136/g' android/app/build.gradle
           fi
 
       - name: Assemble Debug APK
