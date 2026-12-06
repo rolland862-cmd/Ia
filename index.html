@@ -1576,6 +1576,20 @@ adb reverse tcp:8080 tcp:8080
     </div>
   </div>
 
+  <!-- UTILITAIRE D'INJECTION SÉCURISÉE DANS LA SANDBOX -->
+  <script>
+    window.injectSandboxGuard = function injectSandboxGuard(htmlCode, guardScript) {
+      const raw = String(htmlCode || '');
+      if (/<head\b[^>]*>/i.test(raw)) {
+        return raw.replace(/<head\b[^>]*>/i, (match) => `${match}${guardScript}`);
+      }
+      if (/<html\b[^>]*>/i.test(raw)) {
+        return raw.replace(/<html\b[^>]*>/i, (match) => `${match}<head>${guardScript}</head>`);
+      }
+      return `${guardScript}${raw}`;
+    };
+  </script>
+
   <!-- DÉCLENCHEUR BUILD .APK + SUIVI AUTO + TÉLÉCHARGEMENT ARTIFACT VIA GITHUB ACTIONS -->
   <script>
     (function initGitHubApkTrigger() {
@@ -1617,7 +1631,11 @@ adb reverse tcp:8080 tcp:8080
       }
 
       function buildDefaultBuildApkYaml(appName = 'DevStudio App') {
-        const safeName = String(appName || 'DevStudio App').replace(/"/g, '').slice(0, 60);
+        const safeName = String(appName || 'DevStudio App')
+          .replace(/["<>]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 60) || 'DevStudio App';
         return `name: Build DevStudio APK
 
 on:
@@ -1661,12 +1679,14 @@ jobs:
       - name: Install Android Platform & Build-Tools 35
         shell: bash
         run: |
+          set -euo pipefail
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Write generated HTML to www/index.html
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p www
           CLEAN_B64=$(printf '%s' "\${{ inputs.html_base64 }}" | tr -d '\\r\\n[:space:]')
           if [ -n "$CLEAN_B64" ]; then
@@ -1685,8 +1705,9 @@ jobs:
       - name: Install Capacitor & build Android project
         shell: bash
         run: |
+          set -euo pipefail
           if [ ! -f package.json ]; then
-            npm init -y
+            npm init -y >/dev/null
           fi
           npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
 
@@ -1718,6 +1739,7 @@ jobs:
       - name: Assemble Debug APK
         shell: bash
         run: |
+          set -euo pipefail
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
@@ -2079,7 +2101,10 @@ jobs:
         const b64 = utf8ToBase64(fullHtml);
         if (b64.length > 60000) {
           if (statusEl) {
-            statusEl.textContent = `Code volumineux (${Math.round(b64.length / 1024)} Ko encodés). Pour les très gros fichiers, utilisez l'export .html puis poussez dans le dépôt.`;
+            statusEl.innerHTML = `<span class="text-amber-300 font-semibold">Code volumineux (${Math.round(b64.length / 1024)} Ko encodés)</span> : dépasse la limite sécurisée de 60 Ko pour <code>html_base64</code>. Utilisez l'export <code>.html</code> puis déposez le fichier dans <code>www/index.html</code> du dépôt.`;
+          }
+          if (typeof showToast === 'function') {
+            showToast("HTML trop volumineux pour workflow_dispatch : exportez le .html", "info");
           }
           return;
         }
@@ -2278,7 +2303,10 @@ python3 -m http.server 8080 --bind 0.0.0.0
         }
       });
 
-      document.getElementById('btn-deploy-guide')?.addEventListener('click', refreshPwaUi);
+      document.getElementById('btn-deploy-guide')?.addEventListener('click', () => {
+        refreshPwaUi();
+        if (window.lucide) lucide.createIcons();
+      });
       window.addEventListener('DOMContentLoaded', refreshPwaUi);
     })();
   </script>
@@ -3041,6 +3069,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
       }
       if (id === 'modal-history') renderSessionsList();
       document.getElementById(id).classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
     }
 
     function closeModal(id) {
@@ -3708,7 +3737,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
         const timer = setTimeout(() => finish(''), timeoutMs);
         const guard = `<script>window.onerror=function(m,s,l){window.parent.postMessage({type:'PROBE_ERROR',message:m+' (L'+l+')'},'*');return false;};<\/script>`;
         document.body.appendChild(probeIframe);
-        probeIframe.srcdoc = htmlCode.includes('<head>') ? htmlCode.replace('<head>', '<head>' + guard) : guard + htmlCode;
+        probeIframe.srcdoc = window.injectSandboxGuard(htmlCode, guard);
       });
     }
 
@@ -4229,7 +4258,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
       sourceTag.textContent = 'Prêt (' + Math.round(htmlCode.length / 1024 * 10) / 10 + ' Ko)';
 
       const errorInterceptorScript = `<script>window.onerror=function(m,u,l){window.parent.postMessage({type:'SANDBOX_ERROR',message:m+' (Ligne '+l+')'},'*');return false;};<\/script>`;
-      iframe.srcdoc = htmlCode.includes('<head>') ? htmlCode.replace('<head>', '<head>' + errorInterceptorScript) : errorInterceptorScript + htmlCode;
+      iframe.srcdoc = window.injectSandboxGuard(htmlCode, errorInterceptorScript);
     }
 
     function renderSessionsList() {
