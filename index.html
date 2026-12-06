@@ -1521,17 +1521,17 @@
   <!-- MODAL MISE EN PRODUCTION LOCALE & ANDROID 17 -->
   <div id="modal-deploy" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-studio-surface border border-studio-border w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-studio-border flex items-center justify-between">
+      <div class="px-5 py-4 border-b border-studio-border flex items-center justify-between shrink-0">
         <h2 class="font-bold text-base text-white flex items-center gap-2">
           <i data-lucide="smartphone" class="w-5 h-5 text-emerald-400"></i>
           <span>Mise en production Locale &amp; Android 17</span>
         </h2>
-        <button type="button" onclick="closeModal('modal-deploy')" class="p-1.5 rounded-xl bg-studio-card text-slate-400 hover:text-white">
+        <button type="button" id="btn-close-deploy-top" class="p-1.5 rounded-xl bg-studio-card text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-300 leading-relaxed">
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-300 leading-relaxed flex-1">
         <div class="p-3.5 rounded-2xl bg-studio-bg border border-emerald-500/40 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-bold text-white text-sm">1. Installation PWA directe (Android 17 / Chrome)</h3>
@@ -1569,6 +1569,12 @@ adb reverse tcp:8080 tcp:8080</code></pre>
           </div>
         </div>
       </div>
+
+      <div class="p-4 border-t border-studio-border bg-studio-bg/70 flex justify-end shrink-0">
+        <button type="button" id="btn-close-deploy-footer" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-studio-card hover:bg-slate-700 text-white text-xs font-bold transition">
+          Fermer et revenir au studio
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1591,6 +1597,7 @@ adb reverse tcp:8080 tcp:8080</code></pre>
     (function initGitHubApkTrigger() {
       const STORAGE_KEY = 'devstudio_gh_apk_cfg_v1';
       const YAML_STORAGE_KEY = 'devstudio_gh_apk_yaml_v1';
+      const MAX_B64_LENGTH = 350000;
       const modal = document.getElementById('modal-gh-apk');
       const statusEl = document.getElementById('gh-apk-status');
       const triggerBtn = document.getElementById('btn-trigger-gh-apk');
@@ -2071,7 +2078,7 @@ jobs:
         const partsCount = Array.isArray(window.STATE?.codeParts) ? window.STATE.codeParts.length : 0;
         if (statusEl) {
           statusEl.innerHTML = assembled
-            ? `Code assemblé prêt : <strong>${assembled.split('\n').length.toLocaleString('fr-FR')} lignes</strong> (${partsCount} bloc(s) fusionnés).`
+            ? `Code assemblé prêt : <strong>${assembled.split('\n').length.toLocaleString('fr-FR')} lignes</strong> (${partsCount} bloc(s) fusionnés) • Limite : ${Math.round(MAX_B64_LENGTH / 1024)} Ko.`
             : 'Aucun bloc de code détecté pour le moment.';
         }
         modal?.classList.remove('hidden');
@@ -2137,12 +2144,12 @@ jobs:
           : assembledSource;
 
         const b64 = utf8ToBase64(fullHtml);
-        if (b64.length > 60000) {
+        if (b64.length > MAX_B64_LENGTH) {
           if (statusEl) {
-            statusEl.innerHTML = `<span class="text-amber-300 font-semibold">Code complet assemblé (${Math.round(b64.length / 1024)} Ko encodés)</span> : dépasse la limite de 60 Ko pour <code>workflow_dispatch</code>. Utilisez le bouton <strong>.html</strong> pour télécharger le fichier complet assemblé et le déposer dans <code>www/index.html</code>.`;
+            statusEl.innerHTML = `<span class="text-amber-300 font-semibold">Code complet assemblé (${Math.round(b64.length / 1024)} Ko encodés)</span> : dépasse la limite configurée de ${Math.round(MAX_B64_LENGTH / 1024)} Ko pour <code>workflow_dispatch</code>. Utilisez le bouton <strong>.html</strong> pour télécharger le fichier complet assemblé et le déposer dans <code>www/index.html</code>.`;
           }
           if (typeof showToast === 'function') {
-            showToast("HTML complet > 60 Ko : exportez le .html assemblé", "info");
+            showToast(`HTML complet > ${Math.round(MAX_B64_LENGTH / 1024)} Ko : exportez le .html assemblé`, "info");
           }
           return;
         }
@@ -2345,7 +2352,10 @@ python3 -m http.server 8080 --bind 0.0.0.0
         refreshPwaUi();
         if (window.lucide) lucide.createIcons();
       });
-      window.addEventListener('DOMContentLoaded', refreshPwaUi);
+      window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('modal-deploy')?.classList.add('hidden');
+        refreshPwaUi();
+      });
     })();
   </script>
 
@@ -3138,6 +3148,7 @@ ${combinedJs}
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('modal-deploy')?.classList.add('hidden');
       loadState();
       if (typeof window.loadApiKeysPermanent === 'function') {
         STATE.settings.keys = await window.loadApiKeysPermanent(STATE.settings.keys);
@@ -3282,11 +3293,32 @@ ${combinedJs}
     function closeModal(id) {
       document.getElementById(id)?.classList.add('hidden');
     }
+    window.openModal = openModal;
+    window.closeModal = closeModal;
 
     function setupEventListeners() {
       document.getElementById('btn-settings')?.addEventListener('click', () => openModal('modal-settings'));
       document.getElementById('btn-history')?.addEventListener('click', () => openModal('modal-history'));
       document.getElementById('btn-deploy-guide')?.addEventListener('click', () => openModal('modal-deploy'));
+      document.getElementById('btn-close-deploy-top')?.addEventListener('click', () => closeModal('modal-deploy'));
+      document.getElementById('btn-close-deploy-footer')?.addEventListener('click', () => closeModal('modal-deploy'));
+
+      ['modal-deploy', 'modal-settings', 'modal-history', 'modal-gh-apk'].forEach((modalId) => {
+        document.getElementById(modalId)?.addEventListener('click', (e) => {
+          if (e.target && e.target.id === modalId) {
+            closeModal(modalId);
+          }
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal('modal-deploy');
+          closeModal('modal-settings');
+          closeModal('modal-history');
+          closeModal('modal-gh-apk');
+        }
+      });
 
       document.querySelectorAll('[data-toggle-key]').forEach((btn) => {
         btn.addEventListener('click', () => {
