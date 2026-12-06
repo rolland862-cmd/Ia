@@ -8,8 +8,9 @@ on:
         required: true
         default: "DevStudio App"
       html_base64:
-        description: "Code HTML encodé en Base64"
-        required: true
+        description: "Code HTML encodé en Base64 (optionnel si www/index.html est déjà poussé)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -69,6 +70,8 @@ jobs:
           CLEAN_B64=$(printf '%s' "${{ inputs.html_base64 }}" | tr -d '\r\n[:space:]')
           if [ -n "$CLEAN_B64" ]; then
             printf '%s' "$CLEAN_B64" | base64 -d > www/index.html
+          elif [ -s "www/index.html" ]; then
+            echo "Utilisation de www/index.html déjà présent sur le dépôt."
           elif [ -f "index.html" ]; then
             cp index.html www/index.html
           else
