@@ -18,6 +18,9 @@ permissions:
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -33,17 +36,30 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
-
-      - name: Install Android Platform & Build-Tools 35
+      - name: Install Android Command-Line Tools & SDK 35
         shell: bash
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+
+          if [ ! -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            TMP_ZIP="/tmp/commandlinetools-linux.zip"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o "$TMP_ZIP"
+            rm -rf "$SDK_ROOT/cmdline-tools/tmp_extract" "$SDK_ROOT/cmdline-tools/latest"
+            mkdir -p "$SDK_ROOT/cmdline-tools/tmp_extract"
+            unzip -q "$TMP_ZIP" -d "$SDK_ROOT/cmdline-tools/tmp_extract"
+            if [ -d "$SDK_ROOT/cmdline-tools/tmp_extract/cmdline-tools" ]; then
+              mv "$SDK_ROOT/cmdline-tools/tmp_extract/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+            else
+              mv "$SDK_ROOT/cmdline-tools/tmp_extract" "$SDK_ROOT/cmdline-tools/latest"
+            fi
+            rm -rf "$SDK_ROOT/cmdline-tools/tmp_extract" "$TMP_ZIP"
+          fi
+
+          export PATH="$SDK_ROOT/cmdline-tools/latest/bin:$SDK_ROOT/platform-tools:$PATH"
+          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+          sdkmanager --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Write generated HTML to www/index.html
         shell: bash
@@ -68,6 +84,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export ANDROID_HOME="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+
           if [ ! -f package.json ]; then
             npm init -y >/dev/null
           fi
@@ -102,6 +122,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export ANDROID_HOME="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
