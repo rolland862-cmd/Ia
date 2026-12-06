@@ -3,963 +3,1176 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calculatrice Mobile</title>
+  <title>Application de Tâches</title>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
 /* --- Bloc 1 (CSS) --- */
-:root {
-            --bg-color: #121212;
-            --primary-color: #BB86FC;
-            --secondary-color: #3700B3;
-            --surface-color: #1E1E1E;
-            --on-surface-color: #E1E1E1;
-            --error-color: #CF6679;
-            --text-primary: #FFFFFF;
-            --text-secondary: #B3B3B3;
-            --border-radius: 8px;
-            --spacing: 8px;
-            --font-mono: 'Courier New', monospace;
-            --font-sans: 'Roboto', sans-serif;
-        }
-
+/* Reset et base */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
         }
 
         body {
-            font-family: var(--font-sans);
-            background-color: var(--bg-color);
-            color: var(--text-primary);
-            height: 100dvh;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        /* Conteneurs principaux */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* En-tête */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+        }
+
+        /* Formulaire d'ajout de tâche */
+        .task-form {
             display: flex;
             flex-direction: column;
-            overflow: hidden;
+            gap: 15px;
+            margin-bottom: 30px;
         }
 
-        .app-container {
+        .form-group {
             display: flex;
             flex-direction: column;
-            height: 100%;
         }
 
-        .display-container {
-            background-color: var(--surface-color);
-            padding: var(--spacing);
-            border-radius: var(--border-radius);
-            margin: var(--spacing);
-            min-height: 120px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
+        label {
+            margin-bottom: 5px;
+            font-weight: bold;
         }
 
-        .expression {
-            font-family: var(--font-mono);
-            font-size: 1.2rem;
-            color: var(--text-secondary);
-            text-align: right;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+        input[type="text"],
+        textarea,
+        select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
         }
 
-        .result {
-            font-family: var(--font-mono);
-            font-size: 2rem;
-            color: var(--text-primary);
-            text-align: right;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+        textarea {
+            min-height: 100px;
+            resize: vertical;
         }
 
-        .tabs-container {
-            display: flex;
-            justify-content: space-around;
-            margin: var(--spacing);
-        }
-
-        .tab {
-            padding: var(--spacing);
-            border-radius: var(--border-radius);
-            background-color: var(--surface-color);
-            color: var(--text-secondary);
+        button {
+            padding: 10px 15px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
             cursor: pointer;
-            transition: all 0.2s;
+            font-size: 1rem;
+            transition: background-color 0.3s;
         }
 
-        .tab.active {
-            background-color: var(--primary-color);
-            color: var(--text-primary);
+        button:hover {
+            background-color: #2980b9;
         }
 
-        .keyboard-container {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: var(--spacing);
-            padding: var(--spacing);
-            flex-grow: 1;
-        }
-
-        .key {
-            background-color: var(--surface-color);
-            color: var(--text-primary);
-            border-radius: var(--border-radius);
+        /* Liste des tâches */
+        .task-list {
             display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            aspect-ratio: 1;
-        }
-
-        .key:active {
-            transform: scale(0.95);
-            background-color: var(--secondary-color);
-        }
-
-        .key.operator {
-            background-color: var(--primary-color);
-            color: var(--text-primary);
-        }
-
-        .key.function {
-            background-color: var(--error-color);
-            color: var(--text-primary);
-        }
-
-        .history-container {
-            display: none;
             flex-direction: column;
-            padding: var(--spacing);
-            overflow-y: auto;
-            flex-grow: 1;
+            gap: 15px;
         }
 
-        .history-item {
-            background-color: var(--surface-color);
-            padding: var(--spacing);
-            margin-bottom: var(--spacing);
-            border-radius: var(--border-radius);
+        .task-item {
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            border-left: 5px solid #3498db;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .task-header {
             display: flex;
             justify-content: space-between;
-            cursor: pointer;
-        }
-
-        .history-item:active {
-            transform: scale(0.98);
-            background-color: var(--secondary-color);
-        }
-
-        .history-expression {
-            color: var(--text-secondary);
-        }
-
-        .history-result {
-            color: var(--text-primary);
-        }
-
-        .scientific-container {
-            display: none;
-            grid-template-columns: repeat(4, 1fr);
-            gap: var(--spacing);
-            padding: var(--spacing);
-            flex-grow: 1;
-        }
-
-        .scientific-key {
-            background-color: var(--surface-color);
-            color: var(--text-primary);
-            border-radius: var(--border-radius);
-            display: flex;
             align-items: center;
-            justify-content: center;
+        }
+
+        .task-title {
             font-size: 1.2rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            aspect-ratio: 1;
+            font-weight: bold;
         }
 
-        .scientific-key:active {
-            transform: scale(0.95);
-            background-color: var(--secondary-color);
+        .task-priority {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
         }
 
-        .scientific-key.function {
-            background-color: var(--error-color);
-            color: var(--text-primary);
+        .priority-low {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        .priority-medium {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .priority-high {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .task-actions button {
+            padding: 5px 10px;
+            font-size: 0.9rem;
+        }
+
+        .task-description {
+            margin-top: 10px;
+        }
+
+        /* Filtres */
+        .filters {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-group label {
+            font-weight: normal;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+
+            .filters {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .task-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .task-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
         }
 
 /* --- Bloc 2 (CSS) --- */
-/* Styles déjà définis dans le Bloc 1 */
+/* Styles CSS ici */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .task-form {
+            background: #fff;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #5cb85c;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4cae4c;
+        }
+
+        .task-list {
+            background: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .task-item {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-item.completed {
+            background-color: #f9f9f9;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .task-actions button {
+            padding: 5px 10px;
+        }
+
+        .task-actions button.delete {
+            background: #d9534f;
+        }
+
+        .task-actions button.delete:hover {
+            background: #c9302c;
+        }
+
+        .task-actions button.complete {
+            background: #5bc0de;
+        }
+
+        .task-actions button.complete:hover {
+            background: #31b0d5;
+        }
+
+        .sort-options {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .sort-options select {
+            padding: 5px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+
+            .task-actions {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .task-actions button {
+                width: 100%;
+            }
+        }
+
+/* --- Bloc 4 (CSS) --- */
+:root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --text-secondary: #4b5563;
+            --border-color: #d1d5db;
+            --danger-color: #ef4444;
+            --danger-hover: #dc2626;
+            --success-color: #10b981;
+            --success-hover: #059669;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"], select {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"] {
+            flex: 1;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            padding: 10px 16px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filters input, .filters select {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 10px;
+            background: #fafafa;
+            transition: background 0.2s;
+        }
+
+        li.completed {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .task-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .task-priority {
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 4px;
+            width: fit-content;
+            color: white;
+        }
+
+        .priority-high { background-color: var(--danger-color); }
+        .priority-medium { background-color: #f59e0b; }
+        .priority-low { background-color: var(--success-color); }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .complete-btn {
+            background-color: var(--success-color);
+        }
+        .complete-btn:hover {
+            background-color: var(--success-hover);
+        }
+
+        .delete-btn {
+            background-color: var(--danger-color);
+        }
+        .delete-btn:hover {
+            background-color: var(--danger-hover);
+        }
   </style>
 </head>
 <body>
 <!-- ========== BLOC 1 ========== -->
-<title>Calculatrice Mobile</title>
+<title>Gestionnaire de Tâches</title>
     
 
 
-    <div class="app-container">
-        <div class="display-container">
-            <div class="expression" id="expression"></div>
-            <div class="result" id="result">0</div>
+    <div class="container">
+        <header>
+            <h1>Gestionnaire de Tâches</h1>
+        </header>
+
+        <div class="task-form">
+            <div class="form-group">
+                <label for="task-title">Titre de la tâche</label>
+                <input type="text" id="task-title" required>
+            </div>
+
+            <div class="form-group">
+                <label for="task-description">Description</label>
+                <textarea id="task-description"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="task-priority">Priorité</label>
+                <select id="task-priority">
+                    <option value="low">Faible</option>
+                    <option value="medium" selected>Moyenne</option>
+                    <option value="high">Haute</option>
+                </select>
+            </div>
+
+            <button id="add-task-btn">Ajouter la tâche</button>
         </div>
 
-        <div class="tabs-container">
-            <div class="tab active" id="standard-tab">Standard</div>
-            <div class="tab" id="scientific-tab">Scientifique</div>
-            <div class="tab" id="history-tab">Historique</div>
+        <div class="filters">
+            <div class="filter-group">
+                <label for="filter-priority">Filtrer par priorité:</label>
+                <select id="filter-priority">
+                    <option value="all">Toutes</option>
+                    <option value="low">Faible</option>
+                    <option value="medium">Moyenne</option>
+                    <option value="high">Haute</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="sort-by">Trier par:</label>
+                <select id="sort-by">
+                    <option value="date">Date</option>
+                    <option value="priority">Priorité</option>
+                </select>
+            </div>
         </div>
 
-        <div class="keyboard-container" id="standard-keyboard">
-            <div class="key function">AC</div>
-            <div class="key function">DEL</div>
-            <div class="key operator">%</div>
-            <div class="key operator">/</div>
-            <div class="key">7</div>
-            <div class="key">8</div>
-            <div class="key">9</div>
-            <div class="key operator">*</div>
-            <div class="key">4</div>
-            <div class="key">5</div>
-            <div class="key">6</div>
-            <div class="key operator">-</div>
-            <div class="key">1</div>
-            <div class="key">2</div>
-            <div class="key">3</div>
-            <div class="key operator">+</div>
-            <div class="key">0</div>
-            <div class="key">.</div>
-            <div class="key operator">±</div>
-            <div class="key operator">=</div>
-        </div>
-
-        <div class="scientific-container" id="scientific-keyboard">
-            <div class="scientific-key function">AC</div>
-            <div class="scientific-key function">DEL</div>
-            <div class="scientific-key operator">%</div>
-            <div class="scientific-key operator">/</div>
-            <div class="scientific-key">7</div>
-            <div class="scientific-key">8</div>
-            <div class="scientific-key">9</div>
-            <div class="scientific-key operator">*</div>
-            <div class="scientific-key">4</div>
-            <div class="scientific-key">5</div>
-            <div class="scientific-key">6</div>
-            <div class="scientific-key operator">-</div>
-            <div class="scientific-key">1</div>
-            <div class="scientific-key">2</div>
-            <div class="scientific-key">3</div>
-            <div class="scientific-key operator">+</div>
-            <div class="scientific-key">0</div>
-            <div class="scientific-key">.</div>
-            <div class="scientific-key operator">±</div>
-            <div class="scientific-key operator">=</div>
-            <div class="scientific-key">(</div>
-            <div class="scientific-key">)</div>
-            <div class="scientific-key">x²</div>
-            <div class="scientific-key">√x</div>
-        </div>
-
-        <div class="history-container" id="history-container">
-            <!-- Historique sera généré dynamiquement -->
+        <div class="task-list" id="task-list">
+            <!-- Les tâches seront ajoutées ici dynamiquement -->
         </div>
     </div>
 
 <!-- ========== BLOC 2 ========== -->
-<title>Calculatrice Mobile</title>
+<title>Gestionnaire de Tâches</title>
     
 
 
-    <!-- Structure HTML déjà définie dans le Bloc 1 -->
+    <div class="container">
+        <h1>Gestionnaire de Tâches</h1>
+
+        <div class="task-form">
+            <div class="form-group">
+                <label for="task-name">Nom de la tâche</label>
+                <input type="text" id="task-name" placeholder="Entrez le nom de la tâche">
+            </div>
+
+            <div class="form-group">
+                <label for="task-date">Date d'échéance</label>
+                <input type="date" id="task-date">
+            </div>
+
+            <div class="form-group">
+                <label for="task-priority">Priorité</label>
+                <select id="task-priority">
+                    <option value="low">Faible</option>
+                    <option value="medium">Moyenne</option>
+                    <option value="high">Haute</option>
+                </select>
+            </div>
+
+            <button id="add-task">Ajouter la tâche</button>
+        </div>
+
+        <div class="sort-options">
+            <div>
+                <label for="sort-by">Trier par :</label>
+                <select id="sort-by">
+                    <option value="date">Date</option>
+                    <option value="priority">Priorité</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="task-list" id="task-list">
+            <!-- Les tâches seront ajoutées ici dynamiquement -->
+        </div>
+    </div>
+
+<!-- ========== BLOC 4 ========== -->
+<title>Application de Tâches</title>
+    <!-- Partie 1 : Styles CSS intégrés -->
+    
+
+
+    <div class="container">
+        <h1>Gestionnaire de Tâches</h1>
+        
+        <!-- Formulaire d'ajout -->
+        <form id="task-form">
+            <input type="text" id="task-input" placeholder="Nouvelle tâche..." required>
+            <select id="task-priority">
+                <option value="low">Basse</option>
+                <option value="medium" selected>Moyenne</option>
+                <option value="high">Haute</option>
+            </select>
+            <button type="submit">Ajouter</button>
+        </form>
+
+        <!-- Filtres et Tri -->
+        <div class="filters">
+            <input type="text" id="filter-input" placeholder="Filtrer par texte...">
+            <select id="filter-priority">
+                <option value="all">Toutes les priorités</option>
+                <option value="low">Basse</option>
+                <option value="medium">Moyenne</option>
+                <option value="high">Haute</option>
+            </select>
+            <select id="sort-by">
+                <option value="date-desc">Plus récent</option>
+                <option value="date-asc">Plus ancien</option>
+                <option value="priority">Priorité</option>
+            </select>
+        </div>
+
+        <!-- Liste des tâches -->
+        <ul id="task-list"></ul>
+    </div>
+
+    <!-- Partie 2 : Logique et Données -->
+    
+
+    <!-- Partie 3 : UI, Événements et Initialisation -->
   <script>
 // --- Bloc 2 (JS) ---
 try {
 // État de l'application
-        const appState = {
-            currentMode: 'standard',
-            currentExpression: '',
-            currentResult: '',
-            history: [],
-            preferences: {
-                mode: 'standard',
-                soundEnabled: false,
-                vibrationEnabled: false
-            }
-        };
+        let tasks = [];
 
-        // Parseur mathématique sécurisé
-        class MathParser {
-            constructor() {
-                this.operators = {
-                    '+': { precedence: 1, fn: (a, b) => a + b },
-                    '-': { precedence: 1, fn: (a, b) => a - b },
-                    '*': { precedence: 2, fn: (a, b) => a * b },
-                    '/': { precedence: 2, fn: (a, b) => {
-                        if (b === 0) throw new Error('Division par zéro');
-                        return a / b;
-                    }},
-                    '^': { precedence: 3, fn: (a, b) => Math.pow(a, b) },
-                    '%': { precedence: 3, fn: (a, b) => (a * b) / 100 }
-                };
-            }
-
-            tokenize(expression) {
-                const tokens = [];
-                let currentNumber = '';
-
-                for (let i = 0; i < expression.length; i++) {
-                    const char = expression[i];
-
-                    if (/\d|\./.test(char)) {
-                        currentNumber += char;
-                    } else {
-                        if (currentNumber) {
-                            tokens.push(parseFloat(currentNumber));
-                            currentNumber = '';
-                        }
-
-                        if (char in this.operators || char === '(' || char === ')') {
-                            tokens.push(char);
-                        }
-                    }
-                }
-
-                if (currentNumber) {
-                    tokens.push(parseFloat(currentNumber));
-                }
-
-                return tokens;
-            }
-
-            shuntingYard(tokens) {
-                const output = [];
-                const operatorStack = [];
-
-                for (const token of tokens) {
-                    if (typeof token === 'number') {
-                        output.push(token);
-                    } else if (token in this.operators) {
-                        while (
-                            operatorStack.length > 0 &&
-                            operatorStack[operatorStack.length - 1] !== '(' &&
-                            this.operators[operatorStack[operatorStack.length - 1]].precedence >= this.operators[token].precedence
-                        ) {
-                            output.push(operatorStack.pop());
-                        }
-                        operatorStack.push(token);
-                    } else if (token === '(') {
-                        operatorStack.push(token);
-                    } else if (token === ')') {
-                        while (operatorStack.length > 0 && operatorStack[operatorStack.length - 1] !== '(') {
-                            output.push(operatorStack.pop());
-                        }
-                        operatorStack.pop(); // Remove '('
-                    }
-                }
-
-                while (operatorStack.length > 0) {
-                    output.push(operatorStack.pop());
-                }
-
-                return output;
-            }
-
-            evaluateRPN(rpn) {
-                const stack = [];
-
-                for (const token of rpn) {
-                    if (typeof token === 'number') {
-                        stack.push(token);
-                    } else if (token in this.operators) {
-                        const b = stack.pop();
-                        const a = stack.pop();
-                        stack.push(this.operators[token].fn(a, b));
-                    }
-                }
-
-                if (stack.length !== 1) {
-                    throw new Error('Expression invalide');
-                }
-
-                return stack[0];
-            }
-
-            evaluate(expression) {
-                try {
-                    const tokens = this.tokenize(expression);
-                    const rpn = this.shuntingYard(tokens);
-                    return this.evaluateRPN(rpn);
-                } catch (error) {
-                    return error.message;
-                }
+        // Fonction pour sauvegarder les tâches dans le localStorage
+        function saveTasks() {
+            try {
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+            } catch (error) {
+                console.error('Erreur lors de la sauvegarde des tâches :', error);
             }
         }
 
-        // Gestion du stockage local
-        class LocalStorageManager {
-            constructor() {
-                this.storageKey = 'calculatorAppData';
-            }
-
-            saveData(data) {
-                try {
-                    localStorage.setItem(this.storageKey, JSON.stringify(data));
-                } catch (error) {
-                    console.error('Erreur lors de la sauvegarde des données:', error);
+        // Fonction pour charger les tâches depuis le localStorage
+        function loadTasks() {
+            try {
+                const savedTasks = localStorage.getItem('tasks');
+                if (savedTasks) {
+                    tasks = JSON.parse(savedTasks);
                 }
-            }
-
-            loadData() {
-                try {
-                    const data = localStorage.getItem(this.storageKey);
-                    return data ? JSON.parse(data) : null;
-                } catch (error) {
-                    console.error('Erreur lors du chargement des données:', error);
-                    return null;
-                }
-            }
-
-            clearHistory() {
-                try {
-                    const data = this.loadData() || {};
-                    data.history = [];
-                    this.saveData(data);
-                } catch (error) {
-                    console.error('Erreur lors de l\'effacement de l\'historique:', error);
-                }
+            } catch (error) {
+                console.error('Erreur lors du chargement des tâches :', error);
             }
         }
 
-        // Logique métier
-        class CalculatorLogic {
-            constructor() {
-                this.parser = new MathParser();
-                this.storage = new LocalStorageManager();
-                this.loadState();
-            }
+        // Fonction pour ajouter une tâche
+        function addTask(name, date, priority) {
+            const newTask = {
+                id: Date.now(),
+                name,
+                date,
+                priority,
+                completed: false
+            };
+            tasks.push(newTask);
+            saveTasks();
+            renderTasks();
+        }
 
-            loadState() {
-                const savedData = this.storage.loadData();
-                if (savedData) {
-                    appState.currentMode = savedData.preferences.mode || 'standard';
-                    appState.history = savedData.history || [];
-                    appState.preferences = savedData.preferences || appState.preferences;
+        // Fonction pour supprimer une tâche
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            saveTasks();
+            renderTasks();
+        }
+
+        // Fonction pour marquer une tâche comme terminée
+        function completeTask(id) {
+            tasks = tasks.map(task => {
+                if (task.id === id) {
+                    return { ...task, completed: !task.completed };
                 }
-            }
+                return task;
+            });
+            saveTasks();
+            renderTasks();
+        }
 
-            saveState() {
-                this.storage.saveData({
-                    history: appState.history,
-                    preferences: appState.preferences
+        // Fonction pour trier les tâches
+        function sortTasks(criteria) {
+            if (criteria === 'date') {
+                tasks.sort((a, b) => new Date(a.date) - new Date(b.date));
+            } else if (criteria === 'priority') {
+                const priorityOrder = { high: 1, medium: 2, low: 3 };
+                tasks.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+            }
+            renderTasks();
+        }
+
+        // Fonction pour afficher les tâches
+        function renderTasks() {
+            const taskList = document.getElementById('task-list');
+            if (taskList) {
+                taskList.innerHTML = '';
+                tasks.forEach(task => {
+                    const taskItem = document.createElement('div');
+                    taskItem.className = `task-item ${task.completed ? 'completed' : ''}`;
+                    taskItem.innerHTML = `
+                        <div class="task-text">
+                            <strong>${task.name}</strong><br>
+                            Date: ${task.date}<br>
+                            Priorité: ${task.priority}
+                        </div>
+                        <div class="task-actions">
+                            <button class="complete" data-id="${task.id}">${task.completed ? 'Annuler' : 'Terminer'}</button>
+                            <button class="delete" data-id="${task.id}">Supprimer</button>
+                        </div>
+                    `;
+                    taskList.appendChild(taskItem);
                 });
-            }
-
-            updateExpression(value) {
-                appState.currentExpression += value;
-                this.updateResult();
-            }
-
-            updateResult() {
-                if (appState.currentExpression) {
-                    const result = this.parser.evaluate(appState.currentExpression);
-                    appState.currentResult = typeof result === 'number' ? result.toString() : result;
-                } else {
-                    appState.currentResult = '';
-                }
-            }
-
-            clearAll() {
-                appState.currentExpression = '';
-                appState.currentResult = '';
-            }
-
-            deleteLast() {
-                appState.currentExpression = appState.currentExpression.slice(0, -1);
-                this.updateResult();
-            }
-
-            calculate() {
-                if (appState.currentExpression) {
-                    const result = this.parser.evaluate(appState.currentExpression);
-                    if (typeof result === 'number') {
-                        const calculation = {
-                            expression: appState.currentExpression,
-                            result: result.toString(),
-                            timestamp: new Date().toISOString()
-                        };
-                        appState.history.unshift(calculation);
-                        appState.currentExpression = result.toString();
-                        appState.currentResult = '';
-                        this.saveState();
-                    } else {
-                        appState.currentResult = result;
-                    }
-                }
-            }
-
-            useHistoryItem(index) {
-                if (index >= 0 && index < appState.history.length) {
-                    appState.currentExpression = appState.history[index].result;
-                    this.updateResult();
-                }
-            }
-
-            clearHistory() {
-                this.storage.clearHistory();
-                appState.history = [];
-            }
-
-            toggleMode(mode) {
-                appState.currentMode = mode;
-                appState.preferences.mode = mode;
-                this.saveState();
-            }
-
-            toggleSound() {
-                appState.preferences.soundEnabled = !appState.preferences.soundEnabled;
-                this.saveState();
-            }
-
-            toggleVibration() {
-                appState.preferences.vibrationEnabled = !appState.preferences.vibrationEnabled;
-                this.saveState();
             }
         }
 
         // Initialisation de l'application
         document.addEventListener('DOMContentLoaded', () => {
-            try {
-                const calculator = new CalculatorLogic();
+            loadTasks();
+            renderTasks();
 
-                // Branchement des événements
-                const standardKeys = document.querySelectorAll('.standard-key');
-                const scientificKeys = document.querySelectorAll('.scientific-key');
-                const clearBtn = document.getElementById('clear-btn');
-                const deleteBtn = document.getElementById('delete-btn');
-                const equalsBtn = document.getElementById('equals-btn');
-                const standardTab = document.getElementById('standard-tab');
-                const scientificTab = document.getElementById('scientific-tab');
-                const historyTab = document.getElementById('history-tab');
+            const addTaskButton = document.getElementById('add-task');
+            if (addTaskButton) {
+                addTaskButton.addEventListener('click', () => {
+                    const taskName = document.getElementById('task-name');
+                    const taskDate = document.getElementById('task-date');
+                    const taskPriority = document.getElementById('task-priority');
 
-                if (clearBtn) {
-                    clearBtn.addEventListener('click', () => {
-                        calculator.clearAll();
-                        updateDisplay();
-                    });
-                }
-
-                if (deleteBtn) {
-                    deleteBtn.addEventListener('click', () => {
-                        calculator.deleteLast();
-                        updateDisplay();
-                    });
-                }
-
-                if (equalsBtn) {
-                    equalsBtn.addEventListener('click', () => {
-                        calculator.calculate();
-                        updateDisplay();
-                        updateHistory();
-                    });
-                }
-
-                standardKeys.forEach(key => {
-                    if (key) {
-                        key.addEventListener('click', () => {
-                            calculator.updateExpression(key.textContent);
-                            updateDisplay();
-                        });
-                    }
-                });
-
-                scientificKeys.forEach(key => {
-                    if (key) {
-                        key.addEventListener('click', () => {
-                            const value = key.textContent;
-                            if (value === 'x²') {
-                                calculator.updateExpression('^2');
-                            } else if (value === '√x') {
-                                calculator.updateExpression('^(1/2)');
-                            } else if (value === '+/-') {
-                                calculator.updateExpression('*-1');
-                            } else {
-                                calculator.updateExpression(value);
-                            }
-                            updateDisplay();
-                        });
-                    }
-                });
-
-                if (standardTab) {
-                    standardTab.addEventListener('click', () => {
-                        calculator.toggleMode('standard');
-                        updateUI();
-                    });
-                }
-
-                if (scientificTab) {
-                    scientificTab.addEventListener('click', () => {
-                        calculator.toggleMode('scientific');
-                        updateUI();
-                    });
-                }
-
-                if (historyTab) {
-                    historyTab.addEventListener('click', () => {
-                        calculator.toggleMode('history');
-                        updateUI();
-                        updateHistory();
-                    });
-                }
-
-                // Fonctions de mise à jour de l'interface
-                function updateDisplay() {
-                    const expressionDisplay = document.getElementById('expression-display');
-                    const resultDisplay = document.getElementById('result-display');
-
-                    if (expressionDisplay) {
-                        expressionDisplay.textContent = appState.currentExpression;
-                    }
-
-                    if (resultDisplay) {
-                        resultDisplay.textContent = appState.currentResult;
-                    }
-                }
-
-                function updateUI() {
-                    const standardKeyboard = document.getElementById('standard-keyboard');
-                    const scientificKeyboard = document.getElementById('scientific-keyboard');
-                    const historyContainer = document.getElementById('history-container');
-
-                    if (standardKeyboard && scientificKeyboard && historyContainer) {
-                        if (appState.currentMode === 'standard') {
-                            standardKeyboard.style.display = 'grid';
-                            scientificKeyboard.style.display = 'none';
-                            historyContainer.style.display = 'none';
-                        } else if (appState.currentMode === 'scientific') {
-                            standardKeyboard.style.display = 'none';
-                            scientificKeyboard.style.display = 'grid';
-                            historyContainer.style.display = 'none';
-                        } else if (appState.currentMode === 'history') {
-                            standardKeyboard.style.display = 'none';
-                            scientificKeyboard.style.display = 'none';
-                            historyContainer.style.display = 'block';
+                    if (taskName && taskDate && taskPriority) {
+                        if (taskName.value.trim() && taskDate.value) {
+                            addTask(taskName.value.trim(), taskDate.value, taskPriority.value);
+                            taskName.value = '';
+                            taskDate.value = '';
+                            taskPriority.value = 'low';
+                        } else {
+                            alert('Veuillez remplir tous les champs.');
                         }
                     }
-                }
+                });
+            }
 
-                function updateHistory() {
-                    const historyContainer = document.getElementById('history-container');
-                    if (historyContainer) {
-                        historyContainer.innerHTML = '';
-                        appState.history.forEach((item, index) => {
-                            const historyItem = document.createElement('div');
-                            historyItem.className = 'history-item';
-                            historyItem.innerHTML = `
-                                <div class="history-expression">${item.expression}</div>
-                                <div class="history-result">${item.result}</div>
-                                <div class="history-time">${new Date(item.timestamp).toLocaleString()}</div>
-                            `;
-                            historyItem.addEventListener('click', () => {
-                                calculator.useHistoryItem(index);
-                                updateDisplay();
-                            });
-                            historyContainer.appendChild(historyItem);
-                        });
+            const sortBy = document.getElementById('sort-by');
+            if (sortBy) {
+                sortBy.addEventListener('change', (e) => {
+                    sortTasks(e.target.value);
+                });
+            }
+
+            const taskList = document.getElementById('task-list');
+            if (taskList) {
+                taskList.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('delete')) {
+                        const taskId = parseInt(e.target.getAttribute('data-id'));
+                        deleteTask(taskId);
+                    } else if (e.target.classList.contains('complete')) {
+                        const taskId = parseInt(e.target.getAttribute('data-id'));
+                        completeTask(taskId);
                     }
-                }
-
-                // Initialisation de l'interface
-                updateUI();
-                updateDisplay();
-            } catch (error) {
-                console.error('Erreur lors de l\'initialisation de l\'application:', error);
+                });
             }
         });
 } catch (err) { console.error('Erreur bloc 2:', err); }
 
 // --- Bloc 3 (JS) ---
 try {
-// --- BLOC 3 : Rendu UI, Événements & Initialisation ---
-        document.addEventListener('DOMContentLoaded', () => {
-            try {
-                // Références des éléments du DOM
-                const expressionEl = document.getElementById('expression');
-                const resultEl = document.getElementById('result');
-                const historyContainer = document.getElementById('history-container');
-                const standardKeypad = document.getElementById('standard-keypad');
-                const scientificKeypad = document.getElementById('scientific-keypad');
-                const tabStandard = document.getElementById('tab-standard');
-                const tabScientific = document.getElementById('tab-scientific');
-                const tabHistory = document.getElementById('tab-history');
-                const clearHistoryBtn = document.getElementById('clear-history-btn');
-                const vibrateToggle = document.getElementById('vibrate-toggle');
-                const soundToggle = document.getElementById('sound-toggle');
+// Partie 3/3 : Rendu UI, Événements & Initialisation
 
-                // Synchronisation des préférences avec l'interface
-                if (vibrateToggle) {
-                    vibrateToggle.checked = calculatorState.preferences.vibrate;
-                }
-                if (soundToggle) {
-                    soundToggle.checked = calculatorState.preferences.sound;
-                }
+        /**
+         * Échappe les caractères HTML pour éviter les injections XSS
+         */
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
 
-                // Fonction de mise à jour de l'affichage principal
-                function updateDisplay() {
-                    if (expressionEl) {
-                        expressionEl.textContent = calculatorState.expression || '0';
+        /**
+         * Rend la liste des tâches dans le DOM selon les filtres et tris actuels
+         */
+        function renderTasks() {
+            const taskListEl = document.getElementById('task-list');
+            if (!taskListEl) return;
+
+            const tasks = getTasks();
+            const filterInput = document.getElementById('filter-input');
+            const filterPriority = document.getElementById('filter-priority');
+            const sortBy = document.getElementById('sort-by');
+
+            const searchTerm = filterInput ? filterInput.value.toLowerCase().trim() : '';
+            const priorityFilter = filterPriority ? filterPriority.value : 'all';
+            const sortMethod = sortBy ? sortBy.value : 'date';
+
+            // Filtrage
+            let filtered = tasks.filter(task => {
+                const matchesSearch = task.text.toLowerCase().includes(searchTerm);
+                const matchesPriority = priorityFilter === 'all' || task.priority === priorityFilter;
+                return matchesSearch && matchesPriority;
+            });
+
+            // Tri
+            filtered.sort((a, b) => {
+                if (sortMethod === 'priority') {
+                    const weight = { high: 3, medium: 2, low: 1 };
+                    const weightA = weight[a.priority] || 0;
+                    const weightB = weight[b.priority] || 0;
+                    if (weightA !== weightB) {
+                        return weightB - weightA; // Plus haute priorité en premier
                     }
-                    if (resultEl) {
-                        resultEl.textContent = calculatorState.result;
-                    }
+                    return new Date(b.createdAt) - new Date(a.createdAt);
+                } else {
+                    // Par défaut : tri par date (plus récent en premier)
+                    return new Date(b.createdAt) - new Date(a.createdAt);
                 }
+            });
 
-                // Fonction de rendu de l'historique
-                function renderHistory() {
-                    if (!historyContainer) return;
-                    
-                    historyContainer.innerHTML = '';
-                    
-                    if (calculatorState.history.length === 0) {
-                        const emptyMsg = document.createElement('div');
-                        emptyMsg.className = 'history-empty';
-                        emptyMsg.textContent = 'Aucun historique pour le moment';
-                        historyContainer.appendChild(emptyMsg);
-                        return;
-                    }
-
-                    calculatorState.history.forEach((item) => {
-                        const historyItemEl = document.createElement('div');
-                        historyItemEl.className = 'history-item';
-                        
-                        const exprDiv = document.createElement('div');
-                        exprDiv.className = 'history-expr';
-                        exprDiv.textContent = item.expression;
-                        
-                        const resDiv = document.createElement('div');
-                        resDiv.className = 'history-res';
-                        resDiv.textContent = '= ' + item.result;
-
-                        historyItemEl.appendChild(exprDiv);
-                        historyItemEl.appendChild(resDiv);
-
-                        // Clic pour réutiliser le calcul ou le résultat
-                        historyItemEl.addEventListener('click', () => {
-                            triggerHaptic();
-                            playSound();
-                            calculatorState.expression = item.result.toString();
-                            calculatorState.result = '0';
-                            calculatorState.currentMode = 'standard';
-                            updateUI();
-                            updateDisplay();
-                        });
-
-                        historyContainer.appendChild(historyItemEl);
-                    });
-                }
-
-                // Mise à jour de l'interface selon les onglets et les modes
-                function updateUI() {
-                    // Gestion des onglets actifs
-                    if (tabStandard && tabScientific && tabHistory) {
-                        tabStandard.classList.remove('active');
-                        tabScientific.classList.remove('active');
-                        tabHistory.classList.remove('active');
-
-                        if (calculatorState.currentMode === 'standard') {
-                            tabStandard.classList.add('active');
-                            if (standardKeypad) standardKeypad.style.display = 'grid';
-                            if (scientificKeypad) scientificKeypad.style.display = 'none';
-                            if (historyContainer) historyContainer.style.display = 'none';
-                        } else if (calculatorState.currentMode === 'scientific') {
-                            tabScientific.classList.add('active');
-                            if (standardKeypad) standardKeypad.style.display = 'grid';
-                            if (scientificKeypad) scientificKeypad.style.display = 'grid';
-                            if (historyContainer) historyContainer.style.display = 'none';
-                        } else if (calculatorState.currentMode === 'history') {
-                            tabHistory.classList.add('active');
-                            if (standardKeypad) standardKeypad.style.display = 'none';
-                            if (scientificKeypad) scientificKeypad.style.display = 'none';
-                            if (historyContainer) historyContainer.style.display = 'block';
-                            renderHistory();
-                        }
-                    }
-                }
-
-                // Gestion des clics sur les onglets
-                if (tabStandard) {
-                    tabStandard.addEventListener('click', () => {
-                        triggerHaptic();
-                        playSound();
-                        calculatorState.currentMode = 'standard';
-                        updateUI();
-                    });
-                }
-
-                if (tabScientific) {
-                    tabScientific.addEventListener('click', () => {
-                        triggerHaptic();
-                        playSound();
-                        calculatorState.currentMode = 'scientific';
-                        updateUI();
-                    });
-                }
-
-                if (tabHistory) {
-                    tabHistory.addEventListener('click', () => {
-                        triggerHaptic();
-                        playSound();
-                        calculatorState.currentMode = 'history';
-                        updateUI();
-                    });
-                }
-
-                // Gestion du bouton effacer l'historique
-                if (clearHistoryBtn) {
-                    clearHistoryBtn.addEventListener('click', () => {
-                        triggerHaptic();
-                        playSound();
-                        calculatorState.history = [];
-                        saveHistory();
-                        renderHistory();
-                    });
-                }
-
-                // Gestion des préférences de paramètres
-                if (vibrateToggle) {
-                    vibrateToggle.addEventListener('change', (e) => {
-                        calculatorState.preferences.vibrate = e.target.checked;
-                        savePreferences();
-                    });
-                }
-
-                if (soundToggle) {
-                    soundToggle.addEventListener('change', (e) => {
-                        calculatorState.preferences.sound = e.target.checked;
-                        savePreferences();
-                    });
-                }
-
-                // Branchement global des touches du clavier (standard et scientifique)
-                const allKeys = document.querySelectorAll('.key, .scientific-key');
-                allKeys.forEach((keyEl) => {
-                    keyEl.addEventListener('click', () => {
-                        triggerHaptic();
-                        playSound();
-                        
-                        const keyValue = keyEl.textContent.trim();
-                        handleKeyInput(keyValue);
-                        updateDisplay();
-                    });
-                });
-
-                // Fonction de traitement centralisé des entrées claviers et tactiles
-                function handleKeyInput(val) {
-                    if (val === 'AC') {
-                        calculatorState.expression = '';
-                        calculatorState.result = '0';
-                    } else if (val === 'DEL' || val === '⌫') {
-                        if (calculatorState.expression.length > 0) {
-                            calculatorState.expression = calculatorState.expression.slice(0, -1);
-                        }
-                    } else if (val === '=') {
-                        if (calculatorState.expression.trim() === '') return;
-                        
-                        const calculatedResult = evaluateExpression(calculatorState.expression);
-                        calculatorState.result = calculatedResult;
-
-                        // Ajout à l'historique si le calcul est valide et non une erreur
-                        if (calculatedResult !== 'Erreur' && calculatedResult !== 'Infini') {
-                            calculatorState.history.unshift({
-                                expression: calculatorState.expression,
-                                result: calculatedResult,
-                                timestamp: Date.now()
-                            });
-                            // Limiter l'historique à 50 éléments
-                            if (calculatorState.history.length > 50) {
-                                calculatorState.history.pop();
-                            }
-                            saveHistory();
-                        }
-                    } else if (val === 'x²') {
-                        calculatorState.expression += '²';
-                    } else if (val === '√x') {
-                        calculatorState.expression += '√(';
-                    } else if (val === '±') {
-                        if (calculatorState.expression.length > 0) {
-                            calculatorState.expression = '-' + calculatorState.expression;
-                        }
-                    } else {
-                        // Empêcher d'entrer des caractères aberrants ou gérer proprement
-                        calculatorState.expression += val;
-                    }
-
-                    // Évaluation en temps réel du résultat intermédiaire si l'expression n'est pas vide
-                    if (calculatorState.expression.trim() !== '') {
-                        try {
-                            const interim = evaluateExpression(calculatorState.expression);
-                            if (interim !== 'Erreur' && interim !== 'Infini') {
-                                calculatorState.result = interim;
-                            }
-                        } catch (e) {
-                            // Ignorer les erreurs d'évaluation en temps réel pour l'intermédiaire incomplet
-                        }
-                    } else {
-                        calculatorState.result = '0';
-                    }
-                }
-
-                // Support du clavier physique pour une utilisation sur bureau ou tablette connectée
-                window.addEventListener('keydown', (e) => {
-                    try {
-                        let key = e.key;
-                        
-                        if (key >= '0' && key <= '9' || key === '.' || key === '+' || key === '-' || key === '*' || key === '/' || key === '(' || key === ')') {
-                            e.preventDefault();
-                            triggerHaptic();
-                            playSound();
-                            handleKeyInput(key);
-                            updateDisplay();
-                        } else if (key === 'Enter' || key === '=') {
-                            e.preventDefault();
-                            triggerHaptic();
-                            playSound();
-                            handleKeyInput('=');
-                            updateDisplay();
-                        } else if (key === 'Backspace') {
-                            e.preventDefault();
-                            triggerHaptic();
-                            playSound();
-                            handleKeyInput('DEL');
-                            updateDisplay();
-                        } else if (key === 'Escape') {
-                            e.preventDefault();
-                            triggerHaptic();
-                            playSound();
-                            handleKeyInput('AC');
-                            updateDisplay();
-                        }
-                    } catch (err) {
-                        console.error('Erreur lors de la gestion du clavier physique:', err);
-                    }
-                });
-
-                // Initialisation finale de l'interface au démarrage
-                updateUI();
-                updateDisplay();
-
-            } catch (error) {
-                console.error('Erreur critique lors de l\'initialisation de l\'interface UI:', error);
+            // Génération du HTML
+            if (filtered.length === 0) {
+                taskListEl.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <p>Aucune tâche trouvée</p>
+                    </div>
+                `;
+                return;
             }
+
+            let html = '';
+            filtered.forEach(task => {
+                const isCompletedClass = task.completed ? 'completed' : '';
+                const priorityLabel = task.priority === 'high' ? 'Haute' : task.priority === 'medium' ? 'Moyenne' : 'Basse';
+                
+                html += `
+                    <div class="task-item ${isCompletedClass}" data-id="${task.id}">
+                        <div class="task-content">
+                            <span class="task-text">${escapeHtml(task.text)}</span>
+                            <div class="task-meta">
+                                <span class="badge badge-${task.priority}">${priorityLabel}</span>
+                                <span>Créée le ${new Date(task.createdAt).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <button class="btn btn-sm btn-success complete-btn" data-id="${task.id}" title="${task.completed ? 'Marquer comme non terminée' : 'Marquer comme terminée'}">
+                                ${task.completed ? 'Inachevée' : 'Terminer'}
+                            </button>
+                            <button class="btn btn-sm btn-danger delete-btn" data-id="${task.id}" title="Supprimer la tâche">
+                                Supprimer
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            taskListEl.innerHTML = html;
+        }
+
+        /**
+         * Initialisation des écouteurs d'événements et du rendu initial
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Soumission du formulaire d'ajout
+            const taskForm = document.getElementById('task-form');
+            if (taskForm) {
+                taskForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const inputEl = document.getElementById('task-input');
+                    const priorityEl = document.getElementById('task-priority');
+
+                    if (inputEl) {
+                        const text = inputEl.value;
+                        const priority = priorityEl ? priorityEl.value : 'medium';
+
+                        try {
+                            addTask(text, priority);
+                            inputEl.value = '';
+                            if (priorityEl) priorityEl.value = 'medium';
+                            renderTasks();
+                        } catch (err) {
+                            alert(err.message);
+                        }
+                    }
+                });
+            }
+
+            // 2. Gestion des clics sur la liste des tâches (Suppression & Complétion)
+            const taskList = document.getElementById('task-list');
+            if (taskList) {
+                taskList.addEventListener('click', (e) => {
+                    const target = e.target;
+                    
+                    if (target.classList.contains('delete-btn')) {
+                        const id = parseInt(target.getAttribute('data-id'), 10);
+                        if (!isNaN(id)) {
+                            deleteTask(id);
+                            renderTasks();
+                        }
+                    }
+
+                    if (target.classList.contains('complete-btn')) {
+                        const id = parseInt(target.getAttribute('data-id'), 10);
+                        if (!isNaN(id)) {
+                            toggleTaskCompletion(id);
+                            renderTasks();
+                        }
+                    }
+                });
+            }
+
+            // 3. Filtrage par texte
+            const filterInput = document.getElementById('filter-input');
+            if (filterInput) {
+                filterInput.addEventListener('input', () => {
+                    renderTasks();
+                });
+            }
+
+            // 4. Filtrage par priorité
+            const filterPriority = document.getElementById('filter-priority');
+            if (filterPriority) {
+                filterPriority.addEventListener('change', () => {
+                    renderTasks();
+                });
+            }
+
+            // 5. Tri des tâches
+            const sortBy = document.getElementById('sort-by');
+            if (sortBy) {
+                sortBy.addEventListener('change', () => {
+                    renderTasks();
+                });
+            }
+
+            // Rendu initial au chargement de l'application
+            renderTasks();
         });
 } catch (err) { console.error('Erreur bloc 3:', err); }
+
+// --- Bloc 4 (JS) ---
+try {
+let tasks = [];
+
+        // Fonction requise manquante dans le code original
+        function getTasks() {
+            return tasks;
+        }
+
+        function addTask(text, priority) {
+            if (!text || text.trim() === '') {
+                throw new Error('Le texte de la tâche ne peut pas être vide.');
+            }
+            const newTask = {
+                id: Date.now(),
+                text: text.trim(),
+                priority: priority,
+                completed: false,
+                createdAt: new Date()
+            };
+            tasks.push(newTask);
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+        }
+
+        function toggleTaskCompletion(id) {
+            const task = tasks.find(task => task.id === id);
+            if (task) {
+                task.completed = !task.completed;
+            }
+        }
+
+        function renderTasks() {
+            const taskList = document.getElementById('task-list');
+            const filterInput = document.getElementById('filter-input');
+            const filterPriority = document.getElementById('filter-priority');
+            const sortBy = document.getElementById('sort-by');
+
+            if (!taskList) return;
+
+            // Récupération sécurisée via getTasks()
+            let filteredTasks = [...getTasks()];
+
+            // Filtrage par texte
+            if (filterInput && filterInput.value.trim() !== '') {
+                const query = filterInput.value.toLowerCase();
+                filteredTasks = filteredTasks.filter(task => task.text.toLowerCase().includes(query));
+            }
+
+            // Filtrage par priorité
+            if (filterPriority && filterPriority.value !== 'all') {
+                filteredTasks = filteredTasks.filter(task => task.priority === filterPriority.value);
+            }
+
+            // Tri
+            if (sortBy) {
+                const sortValue = sortBy.value;
+                filteredTasks.sort((a, b) => {
+                    if (sortValue === 'date-desc') {
+                        return new Date(b.createdAt) - new Date(a.createdAt);
+                    } else if (sortValue === 'date-asc') {
+                        return new Date(a.createdAt) - new Date(b.createdAt);
+                    } else if (sortValue === 'priority') {
+                        const weights = { high: 3, medium: 2, low: 1 };
+                        return weights[b.priority] - weights[a.priority];
+                    }
+                    return 0;
+                });
+            }
+
+            // Rendu HTML
+            taskList.innerHTML = '';
+            if (filteredTasks.length === 0) {
+                taskList.innerHTML = '<li style="justify-content: center; color: var(--text-secondary);">Aucune tâche trouvée</li>';
+                return;
+            }
+
+            filteredTasks.forEach(task => {
+                const li = document.createElement('li');
+                if (task.completed) {
+                    li.classList.add('completed');
+                }
+
+                const priorityLabels = { low: 'Basse', medium: 'Moyenne', high: 'Haute' };
+
+                li.innerHTML = `
+                    <div class="task-info">
+                        <span>${escapeHtml(task.text)}</span>
+                        <span class="task-priority priority-${task.priority}">${priorityLabels[task.priority]}</span>
+                    </div>
+                    <div class="task-actions">
+                        <button class="complete-btn" data-id="${task.id}">${task.completed ? 'Inachever' : 'Terminer'}</button>
+                        <button class="delete-btn" data-id="${task.id}">Supprimer</button>
+                    </div>
+                `;
+                taskList.appendChild(li);
+            });
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+} catch (err) { console.error('Erreur bloc 4:', err); }
+
+// --- Bloc 4 (JS) ---
+try {
+try {
+            document.addEventListener('DOMContentLoaded', () => {
+                // 1. Soumission du formulaire d'ajout
+                const taskForm = document.getElementById('task-form');
+                if (taskForm) {
+                    taskForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const inputEl = document.getElementById('task-input');
+                        const priorityEl = document.getElementById('task-priority');
+
+                        if (inputEl) {
+                            const text = inputEl.value;
+                            const priority = priorityEl ? priorityEl.value : 'medium';
+
+                            try {
+                                addTask(text, priority);
+                                inputEl.value = '';
+                                if (priorityEl) priorityEl.value = 'medium';
+                                renderTasks();
+                            } catch (err) {
+                                alert(err.message);
+                            }
+                        }
+                    });
+                }
+
+                // 2. Gestion des clics sur la liste des tâches (Suppression & Complétion)
+                const taskList = document.getElementById('task-list');
+                if (taskList) {
+                    taskList.addEventListener('click', (e) => {
+                        const target = e.target;
+                        
+                        if (target.classList.contains('delete-btn')) {
+                            const id = parseInt(target.getAttribute('data-id'), 10);
+                            if (!isNaN(id)) {
+                                deleteTask(id);
+                                renderTasks();
+                            }
+                        }
+
+                        if (target.classList.contains('complete-btn')) {
+                            const id = parseInt(target.getAttribute('data-id'), 10);
+                            if (!isNaN(id)) {
+                                toggleTaskCompletion(id);
+                                renderTasks();
+                            }
+                        }
+                    });
+                }
+
+                // 3. Filtrage par texte
+                const filterInput = document.getElementById('filter-input');
+                if (filterInput) {
+                    filterInput.addEventListener('input', () => {
+                        renderTasks();
+                    });
+                }
+
+                // 4. Filtrage par priorité
+                const filterPriority = document.getElementById('filter-priority');
+                if (filterPriority) {
+                    filterPriority.addEventListener('change', () => {
+                        renderTasks();
+                    });
+                }
+
+                // 5. Tri des tâches
+                const sortBy = document.getElementById('sort-by');
+                if (sortBy) {
+                    sortBy.addEventListener('change', () => {
+                        renderTasks();
+                    });
+                }
+
+                // Rendu initial au chargement de l'application
+                renderTasks();
+            });
+        } catch (err) { 
+            console.error('Erreur bloc 3:', err); 
+        }
+} catch (err) { console.error('Erreur bloc 4:', err); }
   </script>
 </body>
 </html>
