@@ -11,6 +11,10 @@ on:
         description: "Code HTML encodé en Base64"
         required: true
 
+permissions:
+  contents: write
+  actions: write
+
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
@@ -43,18 +47,25 @@ jobs:
 
       - name: Write generated HTML to www/index.html
         shell: bash
-        env:
-          HTML_B64: ${{ inputs.html_base64 }}
         run: |
           set -euo pipefail
           mkdir -p www
-          printf '%s' "$HTML_B64" | tr -d '\r\n[:space:]' | tr '_-' '/+' | base64 -d > www/index.html
+          CLEAN_B64=$(printf '%s' "${{ inputs.html_base64 }}" | tr -d '\r\n[:space:]')
+          if [ -n "$CLEAN_B64" ]; then
+            printf '%s' "$CLEAN_B64" | base64 -d > www/index.html
+          elif [ -f "index.html" ]; then
+            cp index.html www/index.html
+          else
+            printf '<!DOCTYPE html><html><body><h1>%s</h1></body></html>' "${{ inputs.app_name }}" > www/index.html
+          fi
+          if [ ! -s www/index.html ]; then
+            echo "ERROR: www/index.html is empty."
+            exit 1
+          fi
           ls -lh www/index.html
 
       - name: Install Capacitor & build Android project
         shell: bash
-        env:
-          APP_NAME: ${{ inputs.app_name }}
         run: |
           set -euo pipefail
           if [ ! -f package.json ]; then
@@ -62,25 +73,30 @@ jobs:
           fi
           npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
 
-          SAFE_PKG=$(printf '%s' "$APP_NAME" | iconv -f utf-8 -t ascii//TRANSLIT 2>/dev/null | tr -cd '[:alnum:]' | tr '[:upper:]' '[:lower:]')
+          SAFE_PKG=$(printf '%s' "${{ inputs.app_name }}" | iconv -f utf-8 -t ascii//TRANSLIT 2>/dev/null | tr -cd '[:alnum:]' | tr '[:upper:]' '[:lower:]')
           [ -z "$SAFE_PKG" ] && SAFE_PKG="devstudioapp"
+          APP_ID="com.devstudio.${SAFE_PKG}"
 
-          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ] && [ ! -f capacitor.config.mts ]; then
-            npx cap init "$APP_NAME" "com.devstudio.${SAFE_PKG}" --web-dir www
-          fi
+          rm -f capacitor.config.json capacitor.config.ts
+          npx cap init "${{ inputs.app_name }}" "$APP_ID" --web-dir www
 
           if [ ! -d android ]; then
             npx cap add android
+          else
+            npx cap sync android
+          fi
+
+          if [ -f android/app/src/main/res/values/strings.xml ]; then
+            ESCAPED_NAME=$(printf '%s' "${{ inputs.app_name }}" | sed 's/[&/\]/\\&/g; s/"/\&quot;/g; s/'\''/\&apos;/g')
+            sed -i -E "s|<string name=\"app_name\">.*</string>|<string name=\"app_name\">${ESCAPED_NAME}</string>|g" android/app/src/main/res/values/strings.xml
           fi
 
           if [ -f android/variables.gradle ]; then
             sed -i -E 's/(compileSdkVersion\s*=\s*)[0-9]+/\135/g; s/(targetSdkVersion\s*=\s*)[0-9]+/\135/g' android/variables.gradle
           fi
           if [ -f android/app/build.gradle ]; then
-            sed -i -E 's/(compileSdk\s*=?\s*)[0-9]+/\135/g; s/(targetSdk\s*=?\s*)[0-9]+/\135/g' android/app/build.gradle
+            sed -i -E 's/(compileSdk\s+)[0-9]+/\135/g; s/(targetSdk\s+)[0-9]+/\135/g' android/app/build.gradle
           fi
-
-          npx cap sync android
 
       - name: Assemble Debug APK
         shell: bash
@@ -88,7 +104,7 @@ jobs:
           set -euo pipefail
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
