@@ -1,4 +1,4 @@
-name: Build DevStudio APK
+Name: Build DevStudio APK
 
 on:
   workflow_dispatch:
