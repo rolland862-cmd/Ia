@@ -1592,7 +1592,7 @@ adb reverse tcp:8080 tcp:8080</code></pre>
     };
   </script>
 
-  <!-- DÉCLENCHEUR BUILD .APK + ASSEMBLAGE MULTI-BLOCS + SUIVI AUTO VIA GITHUB ACTIONS -->
+  <!-- DÉCLENCHEUR BUILD .APK + PUBLICATION www/index.html + SUIVI AUTO VIA GITHUB ACTIONS -->
   <script>
     (function initGitHubApkTrigger() {
       const STORAGE_KEY = 'devstudio_gh_apk_cfg_v1';
@@ -1648,8 +1648,9 @@ on:
         required: true
         default: "${safeName}"
       html_base64:
-        description: "Code HTML encodé en Base64"
-        required: true
+        description: "Code HTML encodé en Base64 (optionnel si www/index.html est déjà poussé)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -1701,7 +1702,7 @@ jobs:
           yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
           sdkmanager --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Write generated HTML to www/index.html
+      - name: Prepare www/index.html
         shell: bash
         run: |
           set -euo pipefail
@@ -1709,6 +1710,8 @@ jobs:
           CLEAN_B64=$(printf '%s' "\${{ inputs.html_base64 }}" | tr -d '\\r\\n[:space:]')
           if [ -n "$CLEAN_B64" ]; then
             printf '%s' "$CLEAN_B64" | base64 -d > www/index.html
+          elif [ -s "www/index.html" ]; then
+            echo "Utilisation de www/index.html déjà présent sur le dépôt."
           elif [ -f "index.html" ]; then
             cp index.html www/index.html
           else
@@ -1887,26 +1890,19 @@ jobs:
         return buildDefaultBuildApkYaml(appName);
       }
 
-      async function upsertWorkflowFile({ owner, repo, workflowRaw, appName, token, customYaml }) {
-        const workflowPath = normalizeWorkflowPath(workflowRaw);
-        const encodedPath = workflowPath.split('/').map(encodeURIComponent).join('/');
+      async function upsertRepoFile({ owner, repo, filePath, contentStr, branch, token, message }) {
+        const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
         const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
-        const branch = await getDefaultBranch(owner, repo, token);
-
-        const yamlContent = resolveYamlPayload({ appName, customYaml });
-        saveCustomYaml(yamlContent);
-
-        let sha = await getExistingFileSha(owner, repo, workflowPath, branch, token);
+        let sha = await getExistingFileSha(owner, repo, filePath, branch, token);
 
         const sendPut = async (currentSha) => {
           const payload = {
-            message: `chore(ci): actualise ${workflowPath} depuis DevStudio`,
-            content: utf8ToBase64(yamlContent),
+            message: message || `chore(build): met à jour ${filePath}`,
+            content: utf8ToBase64(contentStr),
             branch
           };
-          if (currentSha) {
-            payload.sha = currentSha;
-          }
+          if (currentSha) payload.sha = currentSha;
+
           return fetch(url, {
             method: 'PUT',
             headers: {
@@ -1919,18 +1915,32 @@ jobs:
         };
 
         let res = await sendPut(sha);
-
         if (res.status === 409) {
-          sha = await getExistingFileSha(owner, repo, workflowPath, branch, token);
+          sha = await getExistingFileSha(owner, repo, filePath, branch, token);
           res = await sendPut(sha);
         }
-
         if (!res.ok) {
           const errBody = await res.text();
-          throw new Error(`Mise à jour ${workflowPath} échouée (HTTP ${res.status}) : ${errBody.slice(0, 180)}`);
+          throw new Error(`Écriture ${filePath} échouée (HTTP ${res.status}) : ${errBody.slice(0, 220)}`);
         }
+      }
 
-        return { workflowPath, branch, updated: Boolean(sha) };
+      async function upsertWorkflowFile({ owner, repo, workflowRaw, appName, token, customYaml }) {
+        const workflowPath = normalizeWorkflowPath(workflowRaw);
+        const branch = await getDefaultBranch(owner, repo, token);
+        const yamlContent = resolveYamlPayload({ appName, customYaml });
+        saveCustomYaml(yamlContent);
+        const existedBefore = Boolean(await getExistingFileSha(owner, repo, workflowPath, branch, token));
+        await upsertRepoFile({
+          owner,
+          repo,
+          filePath: workflowPath,
+          contentStr: yamlContent,
+          branch,
+          token,
+          message: `chore(ci): actualise ${workflowPath} depuis DevStudio`
+        });
+        return { workflowPath, branch, updated: existedBefore };
       }
 
       async function triggerArtifactDownload(downloadUrl, artifactName, token) {
@@ -2077,7 +2087,7 @@ jobs:
         const partsCount = Array.isArray(window.STATE?.codeParts) ? window.STATE.codeParts.length : 0;
         if (statusEl) {
           statusEl.innerHTML = assembled
-            ? `Code assemblé prêt : <strong>${assembled.split('\n').length.toLocaleString('fr-FR')} lignes</strong> (${partsCount} bloc(s) fusionnés) • Envoi sans limite de taille.`
+            ? `Code assemblé prêt : <strong>${assembled.split('\n').length.toLocaleString('fr-FR')} lignes</strong> (${partsCount} bloc(s) fusionnés) • Publication via <code>www/index.html</code>.`
             : 'Aucun bloc de code détecté pour le moment.';
         }
         modal?.classList.remove('hidden');
@@ -2142,15 +2152,25 @@ jobs:
           ? wrapAsCompleteHtml(assembledSource, appName)
           : assembledSource;
 
-        const b64 = utf8ToBase64(fullHtml);
-
         saveCfg({ owner, repo, workflow: workflowRaw, appName, token });
         triggerBtn.disabled = true;
         if (updateWorkflowBtn) updateWorkflowBtn.disabled = true;
-        if (statusEl) statusEl.textContent = `Assemblage validé (${fullHtml.split('\n').length} lignes, ${Math.round(b64.length / 1024)} Ko b64) — lancement du build .APK...`;
 
         try {
           const branch = await getDefaultBranch(owner, repo, token);
+          if (statusEl) {
+            statusEl.textContent = `Publication du HTML complet (${fullHtml.split('\n').length} lignes) vers www/index.html sur ${branch}...`;
+          }
+
+          await upsertRepoFile({
+            owner,
+            repo,
+            filePath: 'www/index.html',
+            contentStr: fullHtml,
+            branch,
+            token,
+            message: `build(apk): mise à jour www/index.html pour ${appName}`
+          });
 
           const startedAtMs = Date.now();
           const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows/${encodeURIComponent(workflowFileName)}/dispatches`;
@@ -2165,21 +2185,21 @@ jobs:
               ref: branch,
               inputs: {
                 app_name: appName.slice(0, 80),
-                html_base64: b64
+                html_base64: ''
               }
             })
           });
 
           if (!res.ok) {
             const errBody = await res.text();
-            throw new Error(`HTTP ${res.status} : ${errBody.slice(0, 180)}`);
+            throw new Error(`HTTP ${res.status} : ${errBody.slice(0, 220)}`);
           }
 
           if (statusEl) {
-            statusEl.innerHTML = `Build .APK lancé avec le code complet (${fullHtml.split('\n').length} lignes) sur <code>${escapeHtml(branch)}</code> pour <strong>${escapeHtml(appName)}</strong>. Suivi en cours...`;
+            statusEl.innerHTML = `Build .APK lancé depuis <code>www/index.html</code> (${fullHtml.split('\n').length} lignes) sur <code>${escapeHtml(branch)}</code> pour <strong>${escapeHtml(appName)}</strong>. Suivi en cours...`;
           }
           if (typeof showToast === 'function') {
-            showToast("Build .APK déclenché avec code complet", "success");
+            showToast("Build .APK déclenché avec www/index.html", "success");
           }
 
           pollTimer = setTimeout(() => {
